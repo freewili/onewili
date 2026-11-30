@@ -116,8 +116,13 @@ Each of these is a way an ESP32 half fails without an error message.
    `nvs`, which is the stock firmware's.
 8. **The RGB LED is not powered by the ESP32.** It is on the board's RGB LED
    rail (power zone 10). The display half must declare that rail, or the LED
-   stays dark whatever the ESP32 sends. It is a WS2811-timed chain on GPIO 27,
-   colour order GRB; the example drives it.
+   stays dark whatever the ESP32 sends. It is a chain on GPIO 27, colour order
+   GRB, and **no standard LED preset times it correctly**: the line goes
+   through a slow level shifter, so a "zero" pulse must be about 0.8 us (0.6
+   to 0.9 decoded on the unit measured; 0.5 and 1.0 did not). A stock WS2811
+   or WS2812 preset shows solid white, wrong colours or nothing, with no
+   error. Copy the example's RMT setup rather than reaching for an LED
+   library's presets.
 
 ## What the component does for you
 
@@ -141,12 +146,17 @@ display firmware, on 2026-11-30:
   launched: the image was written to a slot and started 14 s after the display
   half on first launch, and under a second after it on later launches.
 - The display half showed the ESP32 live, with every PING answered and
-  telemetry arriving; the LED command arrived and was reported back.
+  telemetry arriving.
+- The RGB LED, filmed by a camera at 30 frames a second: red, green and blue
+  each correct in every frame of a 60 s run (green twice), off dark, and the
+  rainbow cycling with no white or dark frames. The timing came from a sweep
+  of 21 timings scored the same way.
 - Leaving the app returned the ESP32 to the stock firmware through the
   component's own answer.
 
-Not verified: the LED's colour by eye, an app that brings up Wi-Fi or
-Bluetooth, the `esp32c6` target, and the `nvs_app` partition.
+Not verified: the LED timing on any other unit (the working window is narrow
+and was measured on one), an app that brings up Wi-Fi or Bluetooth, the
+`esp32c6` target, and the `nvs_app` partition.
 
 ## Maintaining this package
 
