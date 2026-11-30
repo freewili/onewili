@@ -33,7 +33,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/idf_additions.h"
 #include "freertos/task.h"
-#include "led_strip.h"
+#include "driver/rmt_tx.h"
 
 #include "onewili_esp32.h"
 
@@ -48,16 +48,29 @@ static void put_u32(uint8_t* p, uint32_t v)
 }
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
-/* The ESP32's RGB LED: a chain on GPIO 27 that needs WS2811 timing (the line
- * reaches it through a level shifter whose rising edge is too slow for
- * WS2812's bit rate), colour order GRB. Every position on the chain gets the
- * same colour, so nothing depends on where the visible LED sits in it.
+/* The ESP32's RGB LED: a chain on GPIO 27, colour order GRB. Every position
+ * on the chain gets the same colour, so nothing depends on where the visible
+ * LED sits in it.
+ *
+ * Its bit timing is not any standard LED preset. The line reaches the LED
+ * through a level shifter whose rising edge is slow, which eats part of every
+ * high pulse. Measured on one unit with a camera scoring each frame: a "zero"
+ * pulse decodes at 0.6 to 0.9 us and fails at 0.5 and at 1.0, and within that
+ * window 0.8 was the only value with no wrong frames (0.7 and 0.75 showed
+ * occasional wrong colours, green most of all); a "one" pulse is fine from
+ * 1.6 to 2.6 us. A stock WS2811 preset sends 0.5 us zeros, at the edge of the
+ * window: it can work for a while and then show solid white or wrong colours,
+ * with no error anywhere. So this drives the RMT peripheral directly.
  *
  * The LED is powered by the board's RGB LED rail (power zone 10), not by the
  * ESP32. The display half of an app that uses it must hold that rail up, and
  * a colour is re-sent once a second because the rail may have cycled. */
 #define LED_GPIO          27
 #define LED_PIXELS        32
+#define LED_TICK_HZ       20000000      /* 0.05 us per tick */
+#define LED_T0H_TICKS     16            /* 0.80 us */
+#define LED_T1H_TICKS     40            /* 2.00 us */
+#define LED_BIT_TICKS     80            /* 4.00 us per bit: 250 kHz */
 #define LED_MODE_OFF      0
 #define LED_MODE_SOLID    1
 #define LED_MODE_RAINBOW  2
@@ -65,7 +78,8 @@ static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 #define LED_REFRESH_MS    1000
 #define LED_RAINBOW_LEVEL 96
 
-static led_strip_handle_t s_strip;
+static rmt_channel_handle_t s_led_chan;
+static rmt_encoder_handle_t s_led_enc;
 
 static struct {
     uint16_t seq;
@@ -73,31 +87,49 @@ static struct {
     uint8_t  solid[3];          /* the colour asked for in solid mode */
     uint16_t hue;               /* 0..1535 around the colour wheel */
     uint32_t led_due_ms;
+    uint32_t led_frames, led_errors;
     uint32_t pings, pongs_refused, telemetry, telemetry_refused, scans, unknown, malformed;
 } s;
 
 static void led_init(void)
 {
-    led_strip_config_t strip = {
-        .strip_gpio_num = LED_GPIO,
-        .max_leds = LED_PIXELS,
-        .led_model = LED_MODEL_WS2811,
-        .color_component_format = LED_STRIP_COLOR_COMPONENT_FMT_GRB,
+    rmt_tx_channel_config_t chan = {
+        .gpio_num = LED_GPIO,
+        .clk_src = RMT_CLK_SRC_DEFAULT,
+        .resolution_hz = LED_TICK_HZ,
+        .mem_block_symbols = 64,
+        .trans_queue_depth = 2,
     };
-    led_strip_rmt_config_t rmt = { .resolution_hz = 10 * 1000 * 1000 };
-    if (led_strip_new_rmt_device(&strip, &rmt, &s_strip) != ESP_OK) {
+    rmt_bytes_encoder_config_t enc = {
+        .bit0 = { .level0 = 1, .duration0 = LED_T0H_TICKS,
+                  .level1 = 0, .duration1 = LED_BIT_TICKS - LED_T0H_TICKS },
+        .bit1 = { .level0 = 1, .duration0 = LED_T1H_TICKS,
+                  .level1 = 0, .duration1 = LED_BIT_TICKS - LED_T1H_TICKS },
+        .flags.msb_first = 1,
+    };
+    if (rmt_new_tx_channel(&chan, &s_led_chan) != ESP_OK
+        || rmt_new_bytes_encoder(&enc, &s_led_enc) != ESP_OK
+        || rmt_enable(s_led_chan) != ESP_OK) {
         ESP_LOGW(TAG, "RGB LED not available");
-        s_strip = NULL;
+        s_led_chan = NULL;
     }
 }
 
 static void led_show(uint8_t r, uint8_t g, uint8_t b)
 {
+    static uint8_t grb[LED_PIXELS * 3];
     s.led[1] = r; s.led[2] = g; s.led[3] = b;
-    if (!s_strip) return;
-    for (int i = 0; i < LED_PIXELS; i++)
-        led_strip_set_pixel(s_strip, i, r, g, b);
-    led_strip_refresh(s_strip);
+    if (!s_led_chan) return;
+    for (int i = 0; i < LED_PIXELS; i++) {
+        grb[i * 3] = g; grb[i * 3 + 1] = r; grb[i * 3 + 2] = b;
+    }
+    const rmt_transmit_config_t tx = { .loop_count = 0 };
+    s.led_frames++;
+    /* Waiting for the frame to finish also keeps frames apart: the line idles
+     * low between them, which is what tells the LEDs a frame has ended. */
+    if (rmt_transmit(s_led_chan, s_led_enc, grb, sizeof grb, &tx) != ESP_OK
+        || rmt_tx_wait_all_done(s_led_chan, 100) != ESP_OK)
+        s.led_errors++;
 }
 
 /* Hue 0..1535 to a full-saturation colour with LED_RAINBOW_LEVEL as its peak. */
@@ -217,9 +249,10 @@ static void app_task(void* arg)
         }
         if ((int32_t)(t - next_log) >= 0) {
             next_log = t + 5000;
-            ESP_LOGI(TAG, "ping=%u pong_refused=%u tele=%u/%u led=%u(%u,%u,%u) scan=%u unk=%u mal=%u drops=%u",
+            ESP_LOGI(TAG, "ping=%u pong_refused=%u tele=%u/%u led=%u(%u,%u,%u) frames=%u errors=%u scan=%u unk=%u mal=%u drops=%u",
                      (unsigned)s.pings, (unsigned)s.pongs_refused, (unsigned)s.telemetry,
                      (unsigned)s.telemetry_refused, s.led[0], s.led[1], s.led[2], s.led[3],
+                     (unsigned)s.led_frames, (unsigned)s.led_errors,
                      (unsigned)s.scans, (unsigned)s.unknown, (unsigned)s.malformed,
                      (unsigned)ow_stream_drops(dev));
         }

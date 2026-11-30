@@ -1,3 +1,0 @@
-dependencies:
-  # Driver for the RGB LED on GPIO 27.
-  espressif/led_strip: "^3.0.0"
