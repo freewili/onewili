@@ -9,3 +9,7 @@ add_test(NAME binary_stream COMMAND test_binary_stream)
 add_executable(test_stream test_stream.c)
 target_link_libraries(test_stream PRIVATE onewili)
 add_test(NAME stream COMMAND test_stream)
+# The ESP32 package's protocol headers are plain C; the rest of it needs ESP-IDF.
+add_executable(test_esp32_protocol test_esp32_protocol.c)
+target_include_directories(test_esp32_protocol PRIVATE ../esp32/components/onewili_esp32/include)
+add_test(NAME esp32_protocol COMMAND test_esp32_protocol)

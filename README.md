@@ -19,10 +19,12 @@ board, or from a program running on the device itself.
 | [`wilibsp/`](wilibsp) | C11 | the FreeWili 2 **display CPU** (RP2350B) | the FwGUI display link to the main CPU |
 | [`wasm/`](wasm) | C11 + Rust | inside the device's **WASM interpreter** | a single `ow_call` host import |
 | [`cm0/`](cm0) | C++ and Python | a **CM0 Linux host** | the FPGA mailbox console link |
+| [`esp32/`](esp32) | C11 (ESP-IDF component) | the FreeWili 2 **ESP32-C5** | the UART link to the main CPU |
 
 The first three are host packages — plug a FREE-WILi into a PC and drive it.
-The last three run *on* the hardware and reach the main CPU from wherever they
-happen to live.
+The last four run *on* the hardware and reach the main CPU from wherever they
+happen to live. `esp32/` is the half of a two-processor app that runs on the
+ESP32-C5; see its README for what that needs from the device's firmware.
 
 ## Quick start
 

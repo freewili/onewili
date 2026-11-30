@@ -1,0 +1,2 @@
+# The board's partition table, shipped with the component.
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="../../partitions.csv"
