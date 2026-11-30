@@ -64,7 +64,7 @@ impl<'a> Linux<'a> {
     pub fn cm0_usb_mode(&mut self, mode: &str) -> Result<(String, bool), OwError> {
         let mut a = crate::transport::Args::new();
         a.str(mode);
-        let mut _r = crate::transport::call(613 /* CMD_LINUX_CM0_USB_MODE */, &a)?;
+        let mut _r = crate::transport::call(633 /* CMD_LINUX_CM0_USB_MODE */, &a)?;
         Ok((_r.string(), _r.u8() != 0))
     }
 }

@@ -18,10 +18,34 @@ class PLCA(MenuBase):
 
         When on, the PHY runs PLCA (collision-free round-robin transmit opportunities; the node with Local ID 0 coordinates the cycle). When off, the PHY falls back to CSMA/CD. Applied live to a running PHY
 
+        Each call toggles the setting. ``set_p_lca_enabled(on)`` sets it and ``get_p_lca_enabled()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("a", [], [])
+
+    def set_p_lca_enabled(self, on: bool) -> Result:
+        r"""PLCAEnabled: switch it on (True) or off (False).
+
+        Wire: ``i\r\p\a 1`` / ``i\r\p\a 0``, then ``i\r\p\a?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, the PHY runs PLCA (collision-free round-robin transmit opportunities; the node with Local ID 0 coordinates the cycle). When off, the PHY falls back to CSMA/CD. Applied live to a running PHY
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("a", on)
+
+    def get_p_lca_enabled(self) -> Result:
+        r"""PLCAEnabled: read whether it is on (no side effect).
+
+        Wire: ``i\r\p\a?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("a", ["bool"])
 
     def local_id(self, value: int) -> Result:
         r"""Local ID.

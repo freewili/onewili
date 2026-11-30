@@ -115,6 +115,42 @@ impl<'a> Canfd<'a> {
         let data = encoding::rest_bytes(&mut toks)?;
         Ok((frame, queued, dropped, arb_id, xtd_id, can_fd, timestamp_us, dlc, data))
     }
+
+    /// Stream CAN(FD) List. Streams the per-filter latest-value list: one canList event per hardware-filter slot whose message changed, rate-limited, instead of every frame.. Wire: `i\c\l`
+    pub fn stream_canfd_list(&mut self, channel: i32, mode: i32, rate_ms: i32) -> Result<(), OwError> {
+        let mut cmd = String::from("i\\c\\l");
+        encoding::push_int(&mut cmd, channel as i64);
+        encoding::push_int(&mut cmd, mode as i64);
+        encoding::push_int(&mut cmd, rate_ms as i64);
+        self.t.call(&cmd)?;
+        Ok(())
+    }
+
+    /// Request CAN(FD) List. Pushes the whole CAN(FD) list (every enabled filter slot) to the host again and returns how many canList events will follow.. Wire: `i\c\a`
+    pub fn request_canfd_list(&mut self, channel: i32) -> Result<i32, OwError> {
+        let mut cmd = String::from("i\\c\\a");
+        encoding::push_int(&mut cmd, channel as i64);
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let entries = encoding::tok_int(&mut toks)? as i32;
+        Ok(entries)
+    }
+
+    /// Read CAN(FD) List Entry. Returns one slot of the CAN(FD) list: frames accepted by that hardware filter and the latest message it accepted (arms tracking on first use).. Wire: `i\c\g`
+    pub fn read_canfd_list_entry(&mut self, channel: i32, index: i32) -> Result<(i32, u32, i32, i32, i32, Vec<u8>), OwError> {
+        let mut cmd = String::from("i\\c\\g");
+        encoding::push_int(&mut cmd, channel as i64);
+        encoding::push_int(&mut cmd, index as i64);
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let count = encoding::tok_int(&mut toks)? as i32;
+        let arb_id = encoding::tok_hex(&mut toks)? as u32;
+        let xtd_id = encoding::tok_int(&mut toks)? as i32;
+        let can_fd = encoding::tok_int(&mut toks)? as i32;
+        let dlc = encoding::tok_int(&mut toks)? as i32;
+        let data = encoding::rest_bytes(&mut toks)?;
+        Ok((count, arb_id, xtd_id, can_fd, dlc, data))
+    }
 }
 
 /// Spontaneous event frames this menu emits:
@@ -125,4 +161,6 @@ pub const EVENTS: &[(&str, bool, &str, &str)] = &[
     ("canTx0", false, "arb_id=string,data_bytes=hexbytes", "CAN TX echo on channel 0 (hex arb id, 'x' suffix = extended, then hex data)"),
     ("canTx1", false, "arb_id=string,data_bytes=hexbytes", "CAN TX echo on channel 1 (hex arb id, 'x' suffix = extended, then hex data)"),
     ("canRxReport", true, "time_stamp_ns=hexU64,gpio_bitfield=hexU32,can_id=hexU32,header_bits=hexU32,data_words=hexbytes", "CAN RX frame report (binary API, MCP2518 memory-map layout)"),
+    ("canList0", false, "filter_index=decS32,count=decU32,arb_id=hexU32,xtd_id=decS32,can_fd=decS32,data=hexbytes", "CAN list slot update on channel 0 (one event per hardware-filter slot whose message changed)"),
+    ("canList1", false, "filter_index=decS32,count=decU32,arb_id=hexU32,xtd_id=decS32,can_fd=decS32,data=hexbytes", "CAN list slot update on channel 1 (one event per hardware-filter slot whose message changed)"),
 ];

@@ -44,6 +44,7 @@ class ResponseFrame:
     sequence: int
     response: str
     success: bool
+    raw: str = ""   # the whole frame as received, brackets included
 
     @classmethod
     def parse(cls, line: str) -> "ResponseFrame":
@@ -59,6 +60,7 @@ class ResponseFrame:
             sequence=int(tokens[2]),
             response=" ".join(tokens[3:-1]),
             success=tokens[-1] == "1",
+            raw=body,
         )
 
     def response_bytes(self) -> bytes:

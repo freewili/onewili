@@ -81,4 +81,28 @@ impl<'a> PowerManagement<'a> {
         let mut _r = crate::transport::call(396 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_CONTROL_LINES */, &a)?;
         Ok((_r.u8() != 0, _r.u8() != 0, _r.u8() != 0))
     }
+
+    /// Set USB Host Port Power. Switches power to one USB-A host port (1-3) on or off. Sets the commanded state; there is no VBUS sense. A display CPU reboot turns all three ports back on.. Wire: `h\p\u`
+    pub fn set_usb_host_port_power(&mut self, port: i32, on: bool) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(port);
+        a.u8(if on { 1 } else { 0 });
+        let _r = crate::transport::call(688 /* CMD_HARDWARE_POWER_MANAGEMENT_SET_USB_HOST_PORT_POWER */, &a)?;
+        Ok(())
+    }
+
+    /// Get USB Host Port Power. Reads the commanded power state of USB-A host ports 1-3 (1 = on). There is no VBUS sense; this is what was last set.. Wire: `h\p\p`
+    pub fn get_usb_host_port_power(&mut self) -> Result<(bool, bool, bool), OwError> {
+        let a = crate::transport::Args::new();
+        let mut _r = crate::transport::call(689 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_USB_HOST_PORT_POWER */, &a)?;
+        Ok((_r.u8() != 0, _r.u8() != 0, _r.u8() != 0))
+    }
+
+    /// Power Cycle Reboot. Switches every power zone except zone 1 off for the given seconds (1-30, default 2), restores them, then cold-restarts the main and display CPUs. Ok is sent before USB drops.. Wire: `h\p\r`
+    pub fn power_cycle_reboot(&mut self, seconds: i32) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(seconds);
+        let _r = crate::transport::call(690 /* CMD_HARDWARE_POWER_MANAGEMENT_POWER_CYCLE_REBOOT */, &a)?;
+        Ok(())
+    }
 }

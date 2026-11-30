@@ -140,6 +140,12 @@ class _RawIO:
         return bytes(out)
 
 
+def _flush_replies(transport) -> None:
+    """Drop stale replies before a transfer; queued events stay (see events.py)."""
+    flush = getattr(transport, "flush_replies", None)
+    (flush if flush is not None else transport.flush_queues)()
+
+
 def _build_put_header(dev_path: str, size: int, crc32: int) -> str:
     return f"h\nx\nf\n{dev_path} {size} {crc32}\n"
 
@@ -242,7 +248,7 @@ class Files:
         crc = zlib.crc32(payload) & 0xFFFFFFFF
         header = _build_put_header(dev_path, len(payload), crc)
 
-        transport.flush_queues()
+        _flush_replies(transport)
         transport.pause_reader()
         try:
             raw = _RawIO(transport.raw_serial)
@@ -300,7 +306,7 @@ class Files:
             return self.framed.get(dev_path, progress)
         header = _build_get_header(dev_path)
 
-        transport.flush_queues()
+        _flush_replies(transport)
         transport.pause_reader()
         try:
             raw = _RawIO(transport.raw_serial)
@@ -361,7 +367,7 @@ class Files:
         transport = self._device._transport
         cmd = f"h\nx\nl\n{path}\n"
 
-        transport.flush_queues()
+        _flush_replies(transport)
         transport.pause_reader()
         try:
             raw = _RawIO(transport.raw_serial)

@@ -1289,6 +1289,58 @@ ow_status ow_io_canfd_receive_canfd(ow_device* dev, int32_t channel, bool* frame
     return OW_OK;
 }
 
+ow_status ow_io_canfd_stream_canfd_list(ow_device* dev, int32_t channel, int32_t mode, int32_t rate_ms)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\c\\l")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)channel)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)mode)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)rate_ms)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_canfd_request_canfd_list(ow_device* dev, int32_t channel, int32_t* entries)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\c\\a")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)channel)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (entries) *entries = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_canfd_read_canfd_list_entry(ow_device* dev, int32_t channel, int32_t index, int32_t* count, uint32_t* arb_id, int32_t* xtd_id, int32_t* can_fd, int32_t* dlc, uint8_t* data, size_t data_cap, size_t* data_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\c\\g")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)channel)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)index)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (count) *count = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (arb_id) *arb_id = (uint32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (xtd_id) *xtd_id = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (can_fd) *can_fd = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (dlc) *dlc = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, data, data_cap, data_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
 ow_status ow_io_canfd_isotp_iso_tp_enable(ow_device* dev, bool enable)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -2017,6 +2069,20 @@ ow_status ow_io_serial_leds_set_leds(ow_device* dev, int32_t strip, int32_t star
     return OW_OK;
 }
 
+ow_status ow_io_serial_leds_set_pixels(ow_device* dev, int32_t strip, int32_t start, const uint8_t* pixels, size_t pixels_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\l\\p")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)strip)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)start)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, pixels, pixels_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
 ow_status ow_io_serial_leds_set_show(ow_device* dev, int32_t strip, ow_ow_led_light_show show)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -2477,6 +2543,18 @@ ow_status ow_io_t1s_eth_test_frame_type(ow_device* dev, int32_t value)
     return OW_OK;
 }
 
+ow_status ow_io_t1s_eth_test_port(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\r\\t\\w")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
 ow_status ow_io_t1s_plca_p_lca_enabled(ow_device* dev)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -2820,6 +2898,615 @@ ow_status ow_io_net_h_ttp_server(ow_device* dev)
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\w\\t")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_net_t1lip(ow_device* dev, const char* value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\w\\o")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_net_t1l_netmask(ow_device* dev, const char* value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\w\\n")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_status(ow_device* dev, char* status, size_t status_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\s")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, status, status_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_link_status(ow_device* dev, char* info, size_t info_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\k")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, info, info_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_reinit(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\i")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_clear_counters(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\c")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_register_read(ow_device* dev, uint8_t mms, uint32_t address, uint32_t* value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\g")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)mms, 2)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)address, 4)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (value) *value = (uint32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_phy_read(ow_device* dev, uint8_t device, uint32_t register_, uint32_t* value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\r")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)device, 2)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)register_, 4)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (value) *value = (uint32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_phy_write(ow_device* dev, uint8_t device, uint32_t register_, uint32_t value, uint32_t* readback)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\w")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)device, 2)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)register_, 4)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)value, 4)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (readback) *readback = (uint32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_loopback_test(ow_device* dev, int32_t frames, char* result, size_t result_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\l")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)frames)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_t1l_send_test_frames(ow_device* dev, int32_t count, int32_t size, char* result, size_t result_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\x")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)size)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_enable(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\e")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_high_amplitude(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\v")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_role(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\m")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_t1l_bridge(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\t\\b")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_show_status(ow_device* dev, char* status, size_t status_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\s")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, status, status_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_send_message(ow_device* dev, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* tries, uint8_t* checksum)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\w")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)priority)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)mid, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (tries) *tries = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (checksum) *checksum = (uint8_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_queue_message(ow_device* dev, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* seq)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\k")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)priority)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)mid, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (seq) *seq = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_send_with_gap(ow_device* dev, int32_t gap_bits, int32_t after_byte, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* seq)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\g")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)gap_bits)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)after_byte)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)priority)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)mid, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (seq) *seq = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_receive_events(ow_device* dev, int32_t mode)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\r")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)mode)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_clear_counters(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\c")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_periodic_set(ow_device* dev, int32_t slot, int32_t period_ms, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\p")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)slot)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)period_ms)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)priority)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)mid, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_periodic_enable(ow_device* dev, int32_t slot, bool enable)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\o")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)slot)) != OW_OK) return r;
+    if ((r = ow__cat_bool(cmd, sizeof cmd, &pos, enable)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_periodic_list(ow_device* dev, char* slots, size_t slots_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\l")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, slots, slots_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_enable(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\e")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_j1708_bias5v_pin13(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\v\\b")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_show_status(ow_device* dev, char* status, size_t status_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\s")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, status, status_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_read_values(ow_device* dev, int32_t unit, const char* table, int32_t addr, int32_t count, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, int32_t* count_out, char* values, size_t values_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\r")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)unit)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, table)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)addr)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (exception) *exception = (uint8_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (turn_us) *turn_us = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (count_out) *count_out = (int32_t)v; }
+    if ((r = ow__rest_str(&cur, values, values_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_write_values(ow_device* dev, int32_t unit, const char* table, int32_t addr, const char* values, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\w")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)unit)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, table)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)addr)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, values)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (exception) *exception = (uint8_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (turn_us) *turn_us = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_raw_request(ow_device* dev, int32_t unit, uint8_t fc, const uint8_t* data, size_t data_len, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, uint8_t* reply_bytes, size_t reply_bytes_cap, size_t* reply_bytes_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\x")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)unit)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)fc, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data, data_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (exception) *exception = (uint8_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (turn_us) *turn_us = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, reply_bytes, reply_bytes_cap, reply_bytes_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_send_with_gap(ow_device* dev, int32_t gap_us, int32_t after_byte, bool bad_crc, int32_t unit, uint8_t fc, const uint8_t* data, size_t data_len, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, uint8_t* reply_bytes, size_t reply_bytes_cap, size_t* reply_bytes_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\g")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)gap_us)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)after_byte)) != OW_OK) return r;
+    if ((r = ow__cat_bool(cmd, sizeof cmd, &pos, bad_crc)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)unit)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)fc, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data, data_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, result, result_cap)) != OW_OK) return r;
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (exception) *exception = (uint8_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (turn_us) *turn_us = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, reply_bytes, reply_bytes_cap, reply_bytes_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_receive_events(ow_device* dev, int32_t mode)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\v")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)mode)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_clear_counters(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\c")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_table_get(ow_device* dev, const char* table, int32_t addr, int32_t count, int32_t* count_out, char* values, size_t values_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\t")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, table)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)addr)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (count_out) *count_out = (int32_t)v; }
+    if ((r = ow__rest_str(&cur, values, values_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_table_put(ow_device* dev, const char* table, int32_t addr, const char* values)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\u")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, table)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)addr)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, values)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_enable(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\e")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_role(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\o")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_address(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\a")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_baud(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\f")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_parity(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\p")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_stop_bits(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\n")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_response_timeout(ow_device* dev, int32_t value)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\m")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_termination(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\l")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_bias5v_pin13(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\b")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_io_modbus_modbus_tcp(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\x\\i")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     (void)resp;
     return OW_OK;
@@ -6048,6 +6735,202 @@ ow_status ow_hardware_power_management_get_control_lines(ow_device* dev, bool* w
     return OW_OK;
 }
 
+ow_status ow_hardware_power_management_set_usb_host_port_power(ow_device* dev, int32_t port, bool on)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\u")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)port)) != OW_OK) return r;
+    if ((r = ow__cat_bool(cmd, sizeof cmd, &pos, on)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_hardware_power_management_get_usb_host_port_power(ow_device* dev, bool* p1, bool* p2, bool* p3)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\p")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (p1) *p1 = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (p2) *p2 = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (p3) *p3 = (v != 0); }
+    return OW_OK;
+}
+
+ow_status ow_hardware_power_management_power_cycle_reboot(ow_device* dev, int32_t seconds)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\r")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)seconds)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_load_design(ow_device* dev, const char* path, int32_t* id, int32_t* version, bool* cdone, int32_t* loadms)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\l")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (id) *id = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (version) *version = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (cdone) *cdone = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (loadms) *loadms = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_restore_stock(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\t")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_status(ow_device* dev, char* source, size_t source_cap, bool* armed, bool* cdone, int32_t* id, int32_t* version, uint32_t* caps, int32_t* clockhz, uint32_t* profile, char* name, size_t name_cap, int32_t* loadms, char* error, size_t error_cap, char* contention, size_t contention_cap)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\s")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__tok_str(&cur, source, source_cap)) != OW_OK) return r;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (armed) *armed = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (cdone) *cdone = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (id) *id = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (version) *version = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (caps) *caps = (uint32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (clockhz) *clockhz = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (profile) *profile = (uint32_t)v; }
+    if ((r = ow__tok_str(&cur, name, name_cap)) != OW_OK) return r;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (loadms) *loadms = (int32_t)v; }
+    if ((r = ow__tok_str(&cur, error, error_cap)) != OW_OK) return r;
+    if ((r = ow__rest_str(&cur, contention, contention_cap)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_read_register(ow_device* dev, uint8_t addr, int32_t count, uint8_t* data, size_t data_cap, size_t* data_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\r")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)addr, 2)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_bytes(&cur, data, data_cap, data_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_write_register(ow_device* dev, uint8_t addr, const uint8_t* data, size_t data_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\w")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)addr, 2)) != OW_OK) return r;
+    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data, data_len)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_stream_read(ow_device* dev, int32_t count, uint8_t* data, size_t data_cap, size_t* data_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\x")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    if ((r = ow__rest_bytes(&cur, data, data_cap, data_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_capture_to_file(ow_device* dev, int32_t count, const char* path, int32_t* bytes, int32_t* ms)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\c")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (bytes) *bytes = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (ms) *ms = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_pio_link_capture(ow_device* dev, int32_t count, const char* path, int32_t* bytes, int32_t* ms)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\p")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (bytes) *bytes = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (ms) *ms = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_hardware_fpga_link_stream(ow_device* dev, int32_t count, const char* path, int32_t div, int32_t* bytes, int32_t* ms)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\f\\k")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)count)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)div)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (bytes) *bytes = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (ms) *ms = (int32_t)v; }
+    return OW_OK;
+}
+
 ow_status ow_hardware_display_functions_list_display_apps(ow_device* dev)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -6648,6 +7531,69 @@ ow_status ow_wireless_esp32_flasher_flash_status(ow_device* dev, bool* flashing,
     return OW_OK;
 }
 
+ow_status ow_wireless_esp32_flasher_start_app_esp32(ow_device* dev, const char* path)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\a\\u")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_wireless_esp32_flasher_return_to_stock(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\a\\l")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_wireless_esp32_flasher_refresh_app_slots(ow_device* dev)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\a\\x")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_wireless_esp32_flasher_app_slot_status(ow_device* dev, bool* busy, int32_t* state, int32_t* running_slot, int32_t* boot_slot, int32_t* launched_slot, int32_t* slot_a_flags, int32_t* slot_a_size, int32_t* slot_b_flags, int32_t* slot_b_size)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\a\\v")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (busy) *busy = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (state) *state = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (running_slot) *running_slot = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (boot_slot) *boot_slot = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (launched_slot) *launched_slot = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (slot_a_flags) *slot_a_flags = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (slot_a_size) *slot_a_size = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (slot_b_flags) *slot_b_flags = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (slot_b_size) *slot_b_size = (int32_t)v; }
+    return OW_OK;
+}
+
 ow_status ow_wireless_wifi_toggle_events(ow_device* dev)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -6674,7 +7620,7 @@ ow_status ow_wireless_wifi_on_start_access_point(ow_device* dev, const char* ssi
     return OW_OK;
 }
 
-ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev)
+ow_status ow_wireless_wifi_on_stop_access_point(ow_device* dev)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -6709,7 +7655,7 @@ ow_status ow_wireless_wifi_on_connect_to_station(ow_device* dev, const char* ssi
     return OW_OK;
 }
 
-ow_status ow_wireless_wifi_on_discconect_from_station_2(ow_device* dev)
+ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -7463,7 +8409,7 @@ ow_status ow_wireless_rfid_enable_reader(ow_device* dev, int32_t enable)
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_get_status(ow_device* dev, int32_t* state, uint8_t* flags, int32_t* carrier_hz, int32_t* env_min, int32_t* env_max, int32_t* threshold, int32_t* frames, int32_t* tags)
+ow_status ow_wireless_rfid_get_status(ow_device* dev, int32_t* reader, int32_t* card, int32_t* format, int32_t* fc_cn, int32_t* facility, int32_t* card_number, int32_t* field_hz, uint8_t* id, size_t id_cap, size_t* id_len)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -7472,21 +8418,20 @@ ow_status ow_wireless_rfid_get_status(ow_device* dev, int32_t* state, uint8_t* f
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (state) *state = (int32_t)v; }
-    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
-      if (flags) *flags = (uint8_t)v; }
+      if (reader) *reader = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (carrier_hz) *carrier_hz = (int32_t)v; }
+      if (card) *card = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (env_min) *env_min = (int32_t)v; }
+      if (format) *format = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (env_max) *env_max = (int32_t)v; }
+      if (fc_cn) *fc_cn = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (threshold) *threshold = (int32_t)v; }
+      if (facility) *facility = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (frames) *frames = (int32_t)v; }
+      if (card_number) *card_number = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (tags) *tags = (int32_t)v; }
+      if (field_hz) *field_hz = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, id, id_cap, id_len)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -7530,117 +8475,208 @@ ow_status ow_wireless_rfid_clear_stats(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_tune(ow_device* dev, int32_t param, int32_t value, int32_t* param_out, int32_t* value_out)
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\u")) != OW_OK) return r;
-    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)param)) != OW_OK) return r;
-    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)value)) != OW_OK) return r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\y")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, name)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, option)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    char* cur = resp;
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (param_out) *param_out = (int32_t)v; }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (value_out) *value_out = (int32_t)v; }
+    (void)resp;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_raw_bits(ow_device* dev, int32_t* modulation, int32_t* length, uint8_t* bits, size_t bits_cap, size_t* bits_len)
+ow_status ow_wireless_rfid_wave_scope(ow_device* dev, const char* verb, const char* arg1, const char* arg2)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\b")) != OW_OK) return r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\e")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, arg1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, arg2)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    char* cur = resp;
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (modulation) *modulation = (int32_t)v; }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (length) *length = (int32_t)v; }
-    if ((r = ow__rest_bytes(&cur, bits, bits_cap, bits_len)) != OW_OK) return r;
+    (void)resp;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_write_tag(ow_device* dev, int32_t block, uint32_t value, int32_t* result, int32_t* block_out)
+ow_status ow_wireless_rfid_write_tag(ow_device* dev, const char* verb, const char* arg1, const char* arg2, const char* arg3, int32_t* mode, int32_t* format, int32_t* block, int32_t* blocks, int32_t* needed, uint32_t* wrote, uint32_t* read, uint32_t* word0, uint32_t* word1, uint32_t* word2, uint32_t* word3, int32_t* result, int32_t* status, int32_t* reason, char* id, size_t id_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\w")) != OW_OK) return r;
-    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
-    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)value, 1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, arg1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, arg2)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, arg3)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (mode) *mode = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (format) *format = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (block) *block = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (blocks) *blocks = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (needed) *needed = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (wrote) *wrote = (uint32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (read) *read = (uint32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (word0) *word0 = (uint32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (word1) *word1 = (uint32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (word2) *word2 = (uint32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (word3) *word3 = (uint32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
       if (result) *result = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (block_out) *block_out = (int32_t)v; }
+      if (status) *status = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (reason) *reason = (int32_t)v; }
+    if ((r = ow__rest_str(&cur, id, id_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_carrier_info(ow_device* dev, int32_t* carrier_hz, bool* psk_active, int32_t* psk_events, int32_t* poll_count, int32_t* clk_hz, bool* clock_ok, int32_t* env_samples, int32_t* overruns, int32_t* restarts, int32_t* psk_period)
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\i")) != OW_OK) return r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\x")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)value, 1)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\b")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (carrier_hz) *carrier_hz = (int32_t)v; }
+      if (block_out) *block_out = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (value) *value = (uint32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (psk_active) *psk_active = (v != 0); }
+      if (rate) *rate = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (psk_events) *psk_events = (int32_t)v; }
+      if (line_code) *line_code = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (poll_count) *poll_count = (int32_t)v; }
+      if (repeats) *repeats = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (clk_hz) *clk_hz = (int32_t)v; }
+      if (cells) *cells = (int32_t)v; }
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (clock_ok) *clock_ok = (v != 0); }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (env_samples) *env_samples = (int32_t)v; }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (overruns) *overruns = (int32_t)v; }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (restarts) *restarts = (int32_t)v; }
-    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
-      if (psk_period) *psk_period = (int32_t)v; }
+      if (attempts) *attempts = (int32_t)v; }
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_enroll_id(ow_device* dev, const uint8_t* id, size_t id_len)
+ow_status ow_wireless_rfid_fsk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* modulation, uint8_t* id, size_t id_cap, size_t* id_len)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\n")) != OW_OK) return r;
-    if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, id, id_len)) != OW_OK) return r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\f")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)window_ms)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (format) *format = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (modulation) *modulation = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, id, id_cap, id_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\v")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)expected, 1)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (block_out) *block_out = (int32_t)v; }
+    { unsigned long v; if ((r = ow__tok_ulong(&cur, &v, 16)) != OW_OK) return r;
+      if (value) *value = (uint32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (match) *match = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (rate) *rate = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (repeats) *repeats = (int32_t)v; }
+    return OW_OK;
+}
+
+ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* sub_carrier, int32_t* rate, int32_t* lock_permille, int32_t* confidence, int32_t* facility, int32_t* card_number, uint8_t* id, size_t id_cap, size_t* id_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\p")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)window_ms)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (format) *format = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (sub_carrier) *sub_carrier = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (rate) *rate = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (lock_permille) *lock_permille = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (confidence) *confidence = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (facility) *facility = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (card_number) *card_number = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, id, id_cap, id_len)) != OW_OK) return r;
+    return OW_OK;
+}
+
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\l")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)cycle)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     (void)resp;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_clone_capture(ow_device* dev, int32_t timeout_ms)
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\k")) != OW_OK) return r;
-    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)timeout_ms)) != OW_OK) return r;
-    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
-    return OW_OK;
-}
-
-ow_status ow_wireless_rfid_clone_write(ow_device* dev)
-{
-    char cmd[OW_CMD_MAX]; size_t pos = 0;
-    char resp[OW_RESP_MAX];
-    ow_status r;
-    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\j")) != OW_OK) return r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\u")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, name)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     (void)resp;
     return OW_OK;
@@ -7877,6 +8913,18 @@ ow_status ow_scripting_zoom_io_compile_test(ow_device* dev)
     return OW_OK;
 }
 
+ow_status ow_scripting_zoom_io_load(ow_device* dev, const char* path)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\b\\l")) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
 ow_status ow_scripting_zoom_io_run_zio(ow_device* dev, const char* path)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
@@ -7897,6 +8945,46 @@ ow_status ow_scripting_zoom_io_stop_zio(ow_device* dev)
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\b\\s")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_scripting_zoom_io_enable_message_queue(ow_device* dev, int32_t enable)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\b\\e")) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)enable)) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    (void)resp;
+    return OW_OK;
+}
+
+ow_status ow_scripting_zoom_io_read_message(ow_device* dev, int32_t* status, int64_t* start_ns, uint64_t* duration_ns, int32_t* length, int32_t* offset, bool* more, uint8_t* data, size_t data_cap, size_t* data_len)
+{
+    char cmd[OW_CMD_MAX]; size_t pos = 0;
+    char resp[OW_RESP_MAX];
+    ow_status r;
+    if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\b\\m")) != OW_OK) return r;
+    if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (status) *status = (int32_t)v; }
+    { char* t = ow__tok(&cur); char* end = NULL; if (!t) return OW_ERR_PROTOCOL;
+      int64_t v = strtoll(t, &end, 10);
+      if (!end || *end != 0) return OW_ERR_PROTOCOL;
+      if (start_ns) *start_ns = v; }
+    { char* t = ow__tok(&cur); char* end = NULL; if (!t) return OW_ERR_PROTOCOL;
+      uint64_t v = strtoull(t, &end, 10);
+      if (!end || *end != 0) return OW_ERR_PROTOCOL;
+      if (duration_ns) *duration_ns = v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (length) *length = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (offset) *offset = (int32_t)v; }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (more) *more = (v != 0); }
+    if ((r = ow__rest_bytes(&cur, data, data_cap, data_len)) != OW_OK) return r;
     return OW_OK;
 }
 

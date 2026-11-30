@@ -101,13 +101,46 @@ The C and Rust signatures above are also the WASM guest signatures - the device 
 dev.io.serial_leds.set_leds(strip, start, count, red, green, blue, white)   # check dev.ok
 ```
 
+## set_pixels
+
+Set Pixels. Sets a run of individually coloured LEDs in one command: strip 0-7, start index, then 3 hex bytes per LED (R G B), or 4 on an rgbw strip (R G B W). About 160 LEDs fit in one command.
+
+Writes consecutive LEDs from start, one colour each, in a single command.
+Set LEDs paints one colour over a run; this paints a different colour per LED, which is what a gradient or an animation frame needs. Sending those as one Set LEDs per pixel costs a console round-trip each and caps a 200-LED frame near 5 updates a second.
+Bytes past the end of the strip are dropped; the strip switches to manual.
+
+Wire command: `i\l\p`
+
+| Arg | Wire type |
+|---|---|
+| strip | decU8 |
+| start | decU32 |
+| pixels | hexbytes |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.io.serial_leds.set_pixels(strip: int, start: int, pixels: bytes | bytearray) -> Result
+```
+```c
+ow_status ow_io_serial_leds_set_pixels(ow_device* dev, int32_t strip, int32_t start, const uint8_t* pixels, size_t pixels_len);
+```
+```rust
+dev.io().serial_leds().set_pixels(strip: i32, start: i32, pixels: &[u8]) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.io.serial_leds.set_pixels(strip, start, pixels)   # check dev.ok
+```
+
 ## set_show
 
 Set Show. Runs a light show pattern on one strip (0-7) or all strips (-1)
 
 Selects the light show pattern for a strip.
 Use strip -1 to apply to every configured strip.
-Show values match the Light Show app list (manual..accel).
+0-13 match the Light Show app list (manual..accel); 14-19 are reddot, purpledot, comet, twinkle, fire and huewipe.
 
 Wire command: `i\l\w`
 

@@ -368,18 +368,18 @@ Examples:
 
         Wire: ``g\r``
 
-        Tells DISPLAY to re-initialize its ST7796 LCD panel without rebooting. Arg: mode 0-2.
+        Tells DISPLAY to recover its ST7796 LCD panel without rebooting. Arg: mode 0-2 (2 = hardware reset + full re-init).
 
         # Reinit LCD Panel
 
-Asks the DISPLAY CPU to re-initialize its ST7796 LCD panel in place, without rebooting either CPU. Use it when the screen goes black with the backlight still lit while the device otherwise responds — the panel has latched a DISPOFF/SLPIN-like state while the GUI kept blitting.
+Asks the DISPLAY CPU to recover its ST7796 LCD panel in place, without rebooting either CPU. Use it when the screen goes black with the backlight still lit while the device otherwise responds.
 
 Modes:
-- `0` — send DISPON only (recovers a latched display-off; GRAM and config untouched).
+- `0` — send DISPON only (recovers a latched display-off; screen contents and panel settings untouched).
 - `1` — send SLPOUT, wait 120 ms, then DISPON (recovers a latched sleep-in).
-- `2` — full controller re-init, then repaint the current view and restore the backlight.
+- `2` — full recovery: pulse the panel's hardware reset line, wait for the panel and the touch controller to come out of reset, then re-initialize the panel, repaint the current view and restore the backlight. The hardware reset clears states that no panel command can, such as a panel left unresponsive by a power glitch. The touch controller shares that reset and recalibrates afterwards, so keep fingers off the screen for a moment.
 
-Start at mode `0` and escalate: the first mode that brings the picture back identifies which state the controller was in. The re-init runs on the DISPLAY's rendering core once any in-flight LCD DMA has finished.
+Start at mode `0` and escalate: the first mode that brings the picture back identifies which state the panel was in. The DISPLAY also runs the mode `2` recovery by itself when it detects that the panel has stopped refreshing, and after recovering its on-board sensor bus, so a black screen normally clears within a few seconds without this command.
 
         Mode (0=DISPON 1=SLPOUT+DISPON 2=full reinit)
 

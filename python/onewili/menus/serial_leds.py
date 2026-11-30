@@ -80,6 +80,29 @@ Switches the strip's show to manual.
         """
         return self._call("v", [encoding.enc_int(strip), encoding.enc_int(start), encoding.enc_int(count), encoding.enc_int(red), encoding.enc_int(green), encoding.enc_int(blue), encoding.enc_int(white)], [])
 
+    def set_pixels(self, strip: int, start: int, pixels: bytes | bytearray) -> Result:
+        r"""Set Pixels.
+
+        Wire: ``i\l\p``
+
+        Sets a run of individually coloured LEDs in one command: strip 0-7, start index, then 3 hex bytes per LED (R G B), or 4 on an rgbw strip (R G B W). About 160 LEDs fit in one command.
+
+        Writes consecutive LEDs from start, one colour each, in a single command.
+Set LEDs paints one colour over a run; this paints a different colour per LED, which is what a gradient or an animation frame needs. Sending those as one Set LEDs per pixel costs a console round-trip each and caps a 200-LED frame near 5 updates a second.
+Bytes past the end of the strip are dropped; the strip switches to manual.
+
+        Enter strip (0-7), start index, then R G B hex bytes per LED
+
+        Args:
+            strip: strip (decU8).
+            start: start (decU32).
+            pixels: pixels (hexbytes).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("p", [encoding.enc_int(strip), encoding.enc_int(start), encoding.enc_bytes(pixels)], [])
+
     def set_show(self, strip: int, show: enums.owLEDLightShow | int) -> Result:
         r"""Set Show.
 
@@ -89,9 +112,9 @@ Switches the strip's show to manual.
 
         Selects the light show pattern for a strip.
 Use strip -1 to apply to every configured strip.
-Show values match the Light Show app list (manual..accel).
+0-13 match the Light Show app list (manual..accel); 14-19 are reddot, purpledot, comet, twinkle, fire and huewipe.
 
-        Enter strip (0-7, -1=all) and show (0-13)
+        Enter strip (0-7, -1=all) and show (0-19)
 
         Args:
             strip: strip (decS32).
@@ -130,7 +153,31 @@ Existing strip lengths/types are kept (default 30 RGB if unset); edit with Confi
 
         Automatically run the light show selected in the Light Show app on all serial LED strips
 
+        Each call toggles the setting. ``set_auto_show(on)`` sets it and ``get_auto_show()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("a", [], [])
+
+    def set_auto_show(self, on: bool) -> Result:
+        r"""Auto Show: switch it on (True) or off (False).
+
+        Wire: ``i\l\a 1`` / ``i\l\a 0``, then ``i\l\a?`` to confirm the value took (saved on the board like a toggle).
+
+        Automatically run the light show selected in the Light Show app on all serial LED strips
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("a", on)
+
+    def get_auto_show(self) -> Result:
+        r"""Auto Show: read whether it is on (no side effect).
+
+        Wire: ``i\l\a?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("a", ["bool"])

@@ -59,7 +59,7 @@ The C and Rust signatures above are also the WASM guest signatures - the device 
 dev.wireless.wifi.on_start_access_point(ssid, password, authmode, hidessid)   # check dev.ok
 ```
 
-## on_discconect_from_station
+## on_stop_access_point
 
 Stop Access Point. Turns off Access Point
 
@@ -70,18 +70,18 @@ Wire command: `w\w\t`
 Returns: none (Ok/Err only)
 
 ```python
-dev.wireless.wifi.on_discconect_from_station() -> Result
+dev.wireless.wifi.on_stop_access_point() -> Result
 ```
 ```c
-ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev);
+ow_status ow_wireless_wifi_on_stop_access_point(ow_device* dev);
 ```
 ```rust
-dev.wireless().wifi().on_discconect_from_station() -> Result<(), OwError>
+dev.wireless().wifi().on_stop_access_point() -> Result<(), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.wifi.on_discconect_from_station()   # check dev.ok
+dev.wireless.wifi.on_stop_access_point()   # check dev.ok
 ```
 
 ## get_connected_devices
@@ -139,7 +139,7 @@ The C and Rust signatures above are also the WASM guest signatures - the device 
 dev.wireless.wifi.on_connect_to_station(ssid, password)   # check dev.ok
 ```
 
-## on_discconect_from_station_2
+## on_discconect_from_station
 
 Disconnect From Wifi Access Point. Disconnect from Wifi Stations
 
@@ -150,18 +150,18 @@ Wire command: `w\w\f`
 Returns: none (Ok/Err only)
 
 ```python
-dev.wireless.wifi.on_discconect_from_station_2() -> Result
+dev.wireless.wifi.on_discconect_from_station() -> Result
 ```
 ```c
-ow_status ow_wireless_wifi_on_discconect_from_station_2(ow_device* dev);
+ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev);
 ```
 ```rust
-dev.wireless().wifi().on_discconect_from_station_2() -> Result<(), OwError>
+dev.wireless().wifi().on_discconect_from_station() -> Result<(), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.wifi.on_discconect_from_station_2()   # check dev.ok
+dev.wireless.wifi.on_discconect_from_station()   # check dev.ok
 ```
 
 ## on_scan_for_access_points

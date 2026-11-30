@@ -48,10 +48,34 @@ class LightShowSettings(MenuBase):
 
         Allow a Roku remote to cycle LED show patterns
 
+        Each call toggles the setting. ``set_roku_led_control(on)`` sets it and ``get_roku_led_control()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("i", [], [])
+
+    def set_roku_led_control(self, on: bool) -> Result:
+        r"""Roku LED Control: switch it on (True) or off (False).
+
+        Wire: ``h\s\l\i 1`` / ``h\s\l\i 0``, then ``h\s\l\i?`` to confirm the value took (saved on the board like a toggle).
+
+        Allow a Roku remote to cycle LED show patterns
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("i", on)
+
+    def get_roku_led_control(self) -> Result:
+        r"""Roku LED Control: read whether it is on (no side effect).
+
+        Wire: ``h\s\l\i?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("i", ["bool"])
 
     def brightness(self, value: int) -> Result:
         r"""Brightness.

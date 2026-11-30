@@ -589,3 +589,147 @@ The C and Rust signatures above are also the WASM guest signatures - the device 
 ```rthon
 dev.wireless.esp32_flasher.flash_status()   # returns value; check dev.ok
 ```
+
+## start_app_esp32
+
+Start App ESP32 Half. Starts the ESP32 half carried inside a two-processor app UF2
+
+Requires power zone 5 (ESP32). See [Errors](errors.md).
+
+#### Start App ESP32 Half
+
+Starts the ESP32 app image a DISPLAY app UF2 carries. The image is written to a custom app slot only when no slot already holds it; the ESP32 is then restarted into that slot. The stock ESP32 firmware is never rewritten.
+
+##### Argument
+
+- `path` (`string`) - SD card path of the UF2.
+
+##### Returns
+
+- `success` - `true` if the sequence was STARTED. It runs in the background; follow the `[*espflasher <message> <0|1>]` events or poll `App Slot Status`.
+
+Fails immediately when the file carries no valid ESP32 image, or with `Busy` while a flash or another slot sequence is running.
+
+Wire command: `w\a\u`
+
+| Arg | Wire type |
+|---|---|
+| path | string |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.wireless.esp32_flasher.start_app_esp32(path: str) -> Result
+```
+```c
+ow_status ow_wireless_esp32_flasher_start_app_esp32(ow_device* dev, const char* path);
+```
+```rust
+dev.wireless().esp32_flasher().start_app_esp32(path: &str) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.wireless.esp32_flasher.start_app_esp32(path)   # check dev.ok
+```
+
+## return_to_stock
+
+Return ESP32 To Stock. Restarts the ESP32 into its stock firmware
+
+Requires power zone 5 (ESP32). See [Errors](errors.md).
+
+#### Return ESP32 To Stock
+
+Clears the ESP32 boot selection and restarts it into the stock firmware. The running image is asked first; if it does not answer, the selection is erased through the ROM loader. Custom app slots keep their images.
+
+##### Returns
+
+- `success` - `true` if the sequence was STARTED. Follow the `[*espflasher <message> <0|1>]` events or poll `App Slot Status`.
+
+Fails with `Busy` while a flash, a loader session or another slot sequence is running.
+
+Wire command: `w\a\l`
+
+Returns: none (Ok/Err only)
+
+```python
+dev.wireless.esp32_flasher.return_to_stock() -> Result
+```
+```c
+ow_status ow_wireless_esp32_flasher_return_to_stock(ow_device* dev);
+```
+```rust
+dev.wireless().esp32_flasher().return_to_stock() -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.wireless.esp32_flasher.return_to_stock()   # check dev.ok
+```
+
+## refresh_app_slots
+
+Refresh App Slots. Asks the ESP32 which app slots it has and what they hold
+
+Requires power zone 5 (ESP32). See [Errors](errors.md).
+
+#### Refresh App Slots
+
+Asks the ESP32 about its stock partition and its two custom app slots. Runs in the background; read the result with `App Slot Status`.
+
+##### Returns
+
+- `success` - `true` if the query was STARTED.
+
+The sequence ends as failed when the ESP32 does not answer, which is what firmware without app slots does.
+
+Wire command: `w\a\x`
+
+Returns: none (Ok/Err only)
+
+```python
+dev.wireless.esp32_flasher.refresh_app_slots() -> Result
+```
+```c
+ow_status ow_wireless_esp32_flasher_refresh_app_slots(ow_device* dev);
+```
+```rust
+dev.wireless().esp32_flasher().refresh_app_slots() -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.wireless.esp32_flasher.refresh_app_slots()   # check dev.ok
+```
+
+## app_slot_status
+
+App Slot Status. Reports the app-slot sequence state and what the ESP32 last said about its slots
+
+Requires power zone 5 (ESP32). See [Errors](errors.md).
+
+#### App Slot Status
+
+- `state` - 0 idle, 1 running, 2 done, 3 failed.
+- slots - 0 stock, 1 slot A, 2 slot B, 255 unknown.
+- flags - 1 slot present, 2 holds an app image, 4 hash valid.
+
+Wire command: `w\a\v`
+
+Returns: busy (bool), state (decU32), running_slot (decU32), boot_slot (decU32), launched_slot (decU32), slot_a_flags (decU32), slot_a_size (decU32), slot_b_flags (decU32), slot_b_size (decU32)
+
+```python
+dev.wireless.esp32_flasher.app_slot_status() -> Result
+```
+```c
+ow_status ow_wireless_esp32_flasher_app_slot_status(ow_device* dev, bool* busy, int32_t* state, int32_t* running_slot, int32_t* boot_slot, int32_t* launched_slot, int32_t* slot_a_flags, int32_t* slot_a_size, int32_t* slot_b_flags, int32_t* slot_b_size);
+```
+```rust
+dev.wireless().esp32_flasher().app_slot_status() -> Result<(bool, i32, i32, i32, i32, i32, i32, i32, i32), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.wireless.esp32_flasher.app_slot_status()   # returns value; check dev.ok
+```

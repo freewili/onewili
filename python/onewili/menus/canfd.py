@@ -20,6 +20,8 @@ class CANFD(MenuBase):
         "canTx0": {"binary": False, "payload": [("arb_id", "string"), ("data_bytes", "hexbytes")], "description": "CAN TX echo on channel 0 (hex arb id, 'x' suffix = extended, then hex data)"},
         "canTx1": {"binary": False, "payload": [("arb_id", "string"), ("data_bytes", "hexbytes")], "description": "CAN TX echo on channel 1 (hex arb id, 'x' suffix = extended, then hex data)"},
         "canRxReport": {"binary": True, "header_type": 1, "payload": [("time_stamp_ns", "hexU64"), ("gpio_bitfield", "hexU32"), ("can_id", "hexU32"), ("header_bits", "hexU32"), ("data_words", "hexbytes")], "description": "CAN RX frame report (binary API, MCP2518 memory-map layout)"},
+        "canList0": {"binary": False, "payload": [("filter_index", "decS32"), ("count", "decU32"), ("arb_id", "hexU32"), ("xtd_id", "decS32"), ("can_fd", "decS32"), ("data", "hexbytes")], "description": "CAN list slot update on channel 0 (one event per hardware-filter slot whose message changed)"},
+        "canList1": {"binary": False, "payload": [("filter_index", "decS32"), ("count", "decU32"), ("arb_id", "hexU32"), ("xtd_id", "decS32"), ("can_fd", "decS32"), ("data", "hexbytes")], "description": "CAN list slot update on channel 1 (one event per hardware-filter slot whose message changed)"},
     }
 
     def __init__(self, transport: Transport, nav_path: str) -> None:
@@ -565,3 +567,207 @@ ow_io_canfd_receive_canfd(dev, 0, &frame, &queued, &dropped, &arb_id, &xtd_id, &
             Result: Ok(frame: bool, queued: int, dropped: int, arb_id: int, xtd_id: int, can_fd: int, timestamp_us: int, dlc: int, data: bytes | bytearray) or Err(message).
         """
         return self._call("v", [encoding.enc_int(channel)], ["bool", "int", "int", "hex", "int", "int", "int", "int", "bytes"])
+
+    def stream_canfd_list(self, channel: int, mode: int, rate_ms: int) -> Result:
+        r"""Stream CAN(FD) List.
+
+        Wire: ``i\c\l``
+
+        Streams the per-filter latest-value list: one canList event per hardware-filter slot whose message changed, rate-limited, instead of every frame.
+
+        ## Stream CAN(FD) List
+
+Turns the per-channel **list stream** on or off. Instead of forwarding every received frame the way `Stream CAN(FD)` (`o`) does, the device keeps a table of 32 slots, one per hardware receive filter, holding the latest message that filter accepted and how many frames it has accepted so far. Whenever a slot's message changes, one `canList0` (or `canList1`) event carries the new value to the host. A fast bus coalesces into its slot: the host always sees the newest value and never a backlog, and the bandwidth is bounded by the number of filters and the update rate rather than by bus load.
+
+### Arguments
+
+- `channel` — CAN controller index
+  - `0` — CAN channel 0 (`obCANFD1`)
+  - `1` — CAN channel 1 (`obCANFD2`)
+  - Note: FreeWili2 only has one CAN channel; channel `1` is reserved for future Orcas.
+- `mode` — bitmask
+  - `0` — off: stops the events **and** the table tracking for that channel
+  - `1` — text events on (`[*canList0 ...]` lines on the console)
+  - bit 1 is reserved for a future binary variant; any other bit set reports `Invalid`
+- `rateMs` *(optional)* — minimum interval in milliseconds between update bursts. `0` or omitted = as soon as possible. A negative value is treated as `0`; values above `60000` are capped at `60000`.
+
+### Returns
+
+- `success` — `1` if the arguments parsed and the mode was applied, `0` otherwise.
+
+### Event format
+
+Each event carries one slot. After the standard console event header (`time` = 16 hex digits of nanoseconds, then the shared `seq` number) the fields are, space-separated:
+
+```
+[*canList0 <time> <seq> <filterIndex> <count> <arbId> <xtdId> <canFd> <data...> 1]
+[*canList0 00000019A3C2F4B0 417 3 1052 1F3 0 1 DE AD BE EF 1]
+```
+
+- `filterIndex` — hardware filter slot (`0`–`31`), the same `index` given to `Setup Filter` (`f`).
+- `count` — frames that filter has accepted since tracking was enabled (or since the slot was reprogrammed).
+- `arbId` — arbitration ID in hex, no `0x` prefix.
+- `xtdId` — `1` for an extended 29-bit ID, `0` for a standard 11-bit ID.
+- `canFd` — `1` for a CAN FD frame, `0` for classic CAN 2.0.
+- `data` — the payload bytes in hex, space-separated; the byte count is the frame's length.
+
+A slot that has never received a frame is sent as `<filterIndex> 0 0 0 0` with no data bytes.
+
+### Example
+
+```
+f 0 0 1 0 0x7FF 0x123   # filter 0: exactly ID 0x123
+f 0 1 1 0 0x7FF 0x1F3   # filter 1: exactly ID 0x1F3
+l 0 1 100               # list events on channel 0, at most one burst every 100 ms
+l 0 1                   # same, as soon as possible
+l 0 0                   # off: no events, table no longer maintained
+```
+
+### Notes
+
+- One slot per hardware filter: the slot key is the filter index the controller tagged the frame with, so no ID lookup happens on the device. List mode therefore expects **exact-match** filters (`mask` `0x7FF` for standard or `0x1FFFFFFF` for extended IDs), one message per filter. A masked (range) filter shares one slot and reports a change every time the accepted ID alternates.
+- With **no** filter enabled the controller's pass-all filter puts the whole bus into slot `0`, so slot `0` changes on nearly every frame and the stream degrades to one event per burst carrying whatever arrived last.
+- A slot emits when the **message** changes: arbitration ID, extended flag, frame type (classic / remote / FD / FD with bit-rate switch), length or any payload byte. A repeat of the identical message bumps `count` but never produces an event on its own; the new count rides along in the slot's next event.
+- `rateMs` is the minimum interval between update bursts. Each burst carries at most one event per changed slot, so a period never carries more than 32 events per channel. Changes that land while a burst is in flight go out in the next burst.
+- Enabling emission (`mode` from `0` to `1`) pushes the whole list once so a host that connects late sees the table shape immediately; `Request CAN(FD) List` (`a`) pushes it again on demand and returns how many events will follow. Never-received slots appear as `<filterIndex> 0 0 0 0`.
+- `mode` `0` stops both the events and the table tracking; counts restart from `0` the next time tracking is enabled. `Read CAN(FD) List Entry` (`g`) re-arms tracking (not emission) on its own.
+- Reprogramming a filter slot with `Setup Filter` (`f`) clears that slot's count and data; while emitting, the cleared slot is sent once so the host clears its row.
+- Independent of the frame stream (`o`) and of the receive queue (`e` / `v`): any combination may be on at once and none steals frames from another.
+- The events are not visible to scripts running on the device (rthon, WASM); they poll `Read CAN(FD) List Entry` (`g`) instead.
+- Requires power zone 15 (the CAN transceiver zone); the zone stays powered while tracking is on.
+
+        channel mode [rateMs]
+
+        Args:
+            channel: channel (decS32).
+            mode: mode (decS32).
+            rate_ms: rate_ms (decS32).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("l", [encoding.enc_int(channel), encoding.enc_int(mode), encoding.enc_int(rate_ms)], [])
+
+    def request_canfd_list(self, channel: int) -> Result:
+        r"""Request CAN(FD) List.
+
+        Wire: ``i\c\a``
+
+        Pushes the whole CAN(FD) list (every enabled filter slot) to the host again and returns how many canList events will follow.
+
+        ## Request CAN(FD) List
+
+Pushes the whole list for the selected channel to the host again. Every enabled filter slot is marked for sending, including slots that have never received a frame, and the number of events that will follow is returned so the host knows when the snapshot is complete.
+
+### Arguments
+
+- `channel` — CAN controller index
+  - `0` — CAN channel 0 (`obCANFD1`)
+  - `1` — CAN channel 1 (`obCANFD2`)
+  - Note: FreeWili2 only has one CAN channel; channel `1` is reserved for future Orcas.
+
+### Returns
+
+- `entries` — the number of `canList0` (or `canList1`) events that will follow: one per filter enabled with `Setup Filter` (`f`), or `1` when no filter is enabled (the pass-all slot `0`). `0` when the list stream is off for that channel: nothing is marked and no events follow, because none could be delivered.
+
+### Example
+
+```
+a 0
+5          # five canList0 events follow, one per enabled filter
+```
+
+### Notes
+
+- Only meaningful while `Stream CAN(FD) List` (`l`) has emission on for that channel; with it off the command answers `0` and does nothing.
+- The slots pushed are the filters currently enabled with `Setup Filter` (`f`). With none enabled the pass-all filter in slot `0` is the only entry.
+- Slots that have never received a frame are sent as `<filterIndex> 0 0 0 0` with no data bytes.
+- The events go out through the normal update bursts, so the `rateMs` given to `l` and the per-burst budget still apply. A slot that is both changed and requested is sent once.
+- Every event carries the slot's current count, so the snapshot also refreshes the counts of slots whose message has not changed.
+- Requires power zone 15 (the CAN transceiver zone).
+
+        channel
+
+        Args:
+            channel: channel (decS32).
+
+        Returns:
+            Result: Ok(entries: int) or Err(message).
+        """
+        return self._call("a", [encoding.enc_int(channel)], ["int"])
+
+    def read_canfd_list_entry(self, channel: int, index: int) -> Result:
+        r"""Read CAN(FD) List Entry.
+
+        Wire: ``i\c\g``
+
+        Returns one slot of the CAN(FD) list: frames accepted by that hardware filter and the latest message it accepted (arms tracking on first use).
+
+        ## Read CAN(FD) List Entry
+
+Returns one slot of the per-filter list for the selected channel: how many frames that hardware filter has accepted and the latest message it accepted. This is the list-mode receive path for scripts running **on the device** (rthon, WASM): they only ever see a command's own response, never the `canList` events, and with this command a script can poll the latest value of message N without draining the receive queue frame by frame. A host can use it too.
+
+### Arguments
+
+- `channel` — CAN controller index
+  - `0` — CAN channel 0 (`obCANFD1`)
+  - `1` — CAN channel 1 (`obCANFD2`)
+  - Note: FreeWili2 only has one CAN channel; channel `1` is reserved for future Orcas.
+- `index` — hardware filter slot (`0`–`31`), the same `index` given to `Setup Filter` (`f`).
+
+### Returns
+
+Fields are returned in this order, space-separated:
+
+- `count` — frames that filter has accepted since tracking was enabled (or since the slot was reprogrammed with `f`). For a slot that has never received a frame it is `0`, every other field is `0` and `data` is empty.
+- `arbId` — arbitration ID in hex, no `0x` prefix.
+- `xtdId` — `1` for an extended 29-bit ID, `0` for a standard 11-bit ID.
+- `canFd` — `1` for a CAN FD frame, `0` for classic CAN 2.0.
+- `dlc` — payload length in bytes (`0`–`64`).
+- `data` — the payload bytes in hex (`dlc` of them), space-separated.
+
+### Wire layout
+
+```
+g 0 1
+1052 1F3 0 1 4 DE AD BE EF   # filter 1 has accepted 1052 frames; latest is ID 0x1F3, classic, 4 bytes
+0 0 0 0 0                    # that filter has not accepted a frame since tracking started
+```
+
+### Notes
+
+- Table tracking is armed automatically on the first call (the way `Receive CAN(FD)` (`v`) arms the receive queue), so no `Stream CAN(FD) List` (`l`) call is needed first. It does **not** turn the events on. `l <channel> 0` turns tracking off again and resets the counts.
+- The command services the controller's receive FIFO itself before reading, so it keeps working from a caller that blocks the main loop (a running rthon or WASM script); it honours the same per-channel Neptune mode gate as the main loop, and frames drained by that in-command service are not echoed as `[*can0 ...]` text events.
+- One slot per hardware filter: list mode expects exact-match filters, one message per filter. A masked (range) filter shares one slot and the slot holds whichever accepted message arrived last. With no filter enabled the whole bus lands in slot `0`.
+- Independent of the frame stream (`o`) and of the receive queue (`e` / `v`).
+- `Invalid` if `channel` or `index` is out of range or did not parse.
+- Requires power zone 15 (the CAN transceiver zone); the zone stays powered while tracking is on.
+
+### From a script on the device
+
+rthon returns the fields as one list, the data bytes expanded one element each: `[count, arbId, xtdId, canFd, dlc, b0, b1, ...]`:
+
+```
+e = dev.io.canfd.read_canfd_list_entry(0, 1)
+if e[0] > 0:
+    for i in range(e[4]):
+        b = e[5 + i]
+```
+
+WASM decodes the fields into typed outputs, the byte array last:
+
+```
+ow_io_canfd_read_canfd_list_entry(dev, 0, 1, &count, &arb_id, &xtd_id, &can_fd, &dlc,
+                                  data, sizeof data, &data_len);
+```
+
+        channel index
+
+        Args:
+            channel: channel (decS32).
+            index: index (decS32).
+
+        Returns:
+            Result: Ok(count: int, arb_id: int, xtd_id: int, can_fd: int, dlc: int, data: bytes | bytearray) or Err(message).
+        """
+        return self._call("g", [encoding.enc_int(channel), encoding.enc_int(index)], ["int", "hex", "int", "int", "int", "bytes"])

@@ -82,10 +82,33 @@ static ow_status ow__ev_logic_analyzer_report(const uint8_t* payload, uint32_t p
     return ow_decode_logic_analyzer_report(payload, payload_len, error, &out->u.logic_analyzer_report);
 }
 
+ow_status ow_decode_zoomio_report(const uint8_t* payload, uint32_t payload_len, bool error, ow_evt_zoomio_report* out)
+{
+    if (!payload || !out || payload_len < 24u) return OW_ERR_PROTOCOL;
+    if ((payload_len - 24u) % 4u) return OW_ERR_PROTOCOL;
+    out->sample_data = payload + 24u;
+    out->sample_bytes = payload_len - 24u;
+    out->time_stamp_ns = ow__rd_u64le(payload + 0);
+    out->duration_ns = ow__rd_u64le(payload + 8);
+    out->length = ow__rd_u16le(payload + 16);
+    out->status = payload[18];
+    out->reserved0 = payload[19];
+    out->reserved1 = ow__rd_u32le(payload + 20);
+    out->error = error;
+    return OW_OK;
+}
+
+static ow_status ow__ev_zoomio_report(const uint8_t* payload, uint32_t payload_len, bool error, ow_event* out)
+{
+    out->kind = OW_EV_ZOOMIO_REPORT;
+    return ow_decode_zoomio_report(payload, payload_len, error, &out->u.zoomio_report);
+}
+
 const ow_event_decoder ow_event_decoders[] = {
     { 1, 84, "canRxReport", ow__ev_can_rx_report },
     { 0, 12, "gpioReport", ow__ev_gpio_report },
     { 2, 0, "logicAnalyzerReport", ow__ev_logic_analyzer_report },
+    { 3, 0, "zoomioReport", ow__ev_zoomio_report },
 };
 const size_t ow_event_decoder_count =
     sizeof ow_event_decoders / sizeof ow_event_decoders[0];

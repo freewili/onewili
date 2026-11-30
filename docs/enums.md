@@ -86,6 +86,12 @@ Underlying type: `uint8_t`
 | zylon | 11 |
 | audio | 12 |
 | accel | 13 |
+| reddot | 14 |
+| purpledot | 15 |
+| comet | 16 |
+| twinkle | 17 |
+| fire | 18 |
+| huewipe | 19 |
 
 Used by: `io.serial_leds.set_show`
 

@@ -92,8 +92,37 @@ def _decode_logic_analyzer_report(payload: bytes, error: bool) -> LogicAnalyzerR
     event.validate()
     return event
 
+@dataclasses.dataclass(frozen=True)
+class ZoomioReportEvent:
+    time_stamp_ns: int
+    duration_ns: int
+    length: int
+    status: int
+    reserved0: int
+    reserved1: int
+    error: bool
+
+    sample_data: bytes = b""
+
+_ZOOMIO_REPORT_FMT = "<QQHBBI"
+
+def _decode_zoomio_report(payload: bytes, error: bool) -> ZoomioReportEvent:
+    vals = struct.unpack_from(_ZOOMIO_REPORT_FMT, payload)
+    args = []
+    i = 0
+    args.append(vals[i]); i += 1
+    args.append(vals[i]); i += 1
+    args.append(vals[i]); i += 1
+    args.append(vals[i]); i += 1
+    args.append(vals[i]); i += 1
+    args.append(vals[i]); i += 1
+    if (len(payload) - 24) % 4:
+        raise ValueError("zoomioReport tail must contain whole words")
+    return ZoomioReportEvent(*args, error, payload[24:])
+
 DECODERS = {
     1: ("canRxReport", 84, _decode_can_rx_report),
     0: ("gpioReport", 12, _decode_gpio_report),
     2: ("logicAnalyzerReport", -44, _decode_logic_analyzer_report),
+    3: ("zoomioReport", -24, _decode_zoomio_report),
 }

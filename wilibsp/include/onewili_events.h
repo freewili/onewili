@@ -58,6 +58,19 @@ typedef struct ow_evt_logic_analyzer_report {
     uint32_t sample_bytes; /* whole little-endian words, ring order */
 } ow_evt_logic_analyzer_report;
 
+/* zoomioReport - ZoomIO output message report (binary API, Stream ZoomIO Data o on): start time and duration in nanoseconds on the event clock, the message length, status (non-zero = earlier messages were lost: bit 0 Overflow, bit 1 Oversize), then the whole message's data bytes zero-padded to a multiple of 4. One frame per message; a frame that does not fit the binary queue is skipped.  apiFrame_zoomioReport, 24 bytes. */
+typedef struct ow_evt_zoomio_report {
+    uint64_t time_stamp_ns;   /* ui64TimeStampNs @ 0 */
+    uint64_t duration_ns;   /* ui64DurationNs @ 8 */
+    uint16_t length;   /* ui16Length @ 16 */
+    uint8_t status;   /* ui8Status @ 18 */
+    uint8_t reserved0;   /* ui8Reserved0 @ 19 */
+    uint32_t reserved1;   /* ui32Reserved1 @ 20 */
+    bool error;   /* frame header error bit */
+    const uint8_t* sample_data; /* bytes after the fixed fields; valid until next poll */
+    uint32_t sample_bytes; /* whole words: the data zero-padded to a multiple of 4 */
+} ow_evt_zoomio_report;
+
 typedef enum ow_event_kind {
     OW_EV_NONE = -2,
     OW_EV_TEXT = -1,
@@ -121,6 +134,13 @@ typedef enum ow_event_kind {
     OW_EV_ATTRWRITTEN = 57,   /* attrwritten (protocol, text) */
     OW_EV_HTTPGET = 58,   /* httpget (stream, text) */
     OW_EV_HTTPGETDONE = 59,   /* httpgetdone (protocol, text) */
+    OW_EV_RFID = 60,   /* rfid (stream, text) */
+    OW_EV_RFID_WAVE = 61,   /* rfid_wave (protocol, text) */
+    OW_EV_J1708 = 62,   /* j1708 (stream, text) */
+    OW_EV_MODBUS = 63,   /* modbus (stream, text) */
+    OW_EV_ZOOMIO_REPORT = 64,   /* zoomioReport (stream, binary) */
+    OW_EV_CAN_LIST0 = 65,   /* canList0 (stream, text) */
+    OW_EV_CAN_LIST1 = 66,   /* canList1 (stream, text) */
 } ow_event_kind;
 
 typedef struct ow_event {
@@ -130,6 +150,7 @@ typedef struct ow_event {
         ow_evt_can_rx_report can_rx_report;
         ow_evt_gpio_report gpio_report;
         ow_evt_logic_analyzer_report logic_analyzer_report;
+        ow_evt_zoomio_report zoomio_report;
     } u;
 } ow_event;
 
@@ -139,6 +160,8 @@ ow_status ow_decode_can_rx_report(const uint8_t* payload, uint32_t payload_len, 
 ow_status ow_decode_gpio_report(const uint8_t* payload, uint32_t payload_len, bool error, ow_evt_gpio_report* out);
 /* Decode one logicAnalyzerReport payload. OW_ERR_PROTOCOL on bad length. */
 ow_status ow_decode_logic_analyzer_report(const uint8_t* payload, uint32_t payload_len, bool error, ow_evt_logic_analyzer_report* out);
+/* Decode one zoomioReport payload. OW_ERR_PROTOCOL on bad length. */
+ow_status ow_decode_zoomio_report(const uint8_t* payload, uint32_t payload_len, bool error, ow_evt_zoomio_report* out);
 
 /* header_type -> decoder table, used by ow_binary_poll. */
 typedef struct ow_event_decoder {

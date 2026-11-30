@@ -154,4 +154,33 @@ impl<'a> Esp32Flasher<'a> {
         let mut _r = crate::transport::call(488 /* CMD_WIRELESS_ESP32_FLASHER_FLASH_STATUS */, &a)?;
         Ok((_r.u8() != 0, _r.i32(), _r.i32(), _r.i32()))
     }
+
+    /// Start App ESP32 Half. Starts the ESP32 half carried inside a two-processor app UF2. Wire: `w\a\u`
+    pub fn start_app_esp32(&mut self, path: &str) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.str(path);
+        let _r = crate::transport::call(710 /* CMD_WIRELESS_ESP32_FLASHER_START_APP_ESP32 */, &a)?;
+        Ok(())
+    }
+
+    /// Return ESP32 To Stock. Restarts the ESP32 into its stock firmware. Wire: `w\a\l`
+    pub fn return_to_stock(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(713 /* CMD_WIRELESS_ESP32_FLASHER_RETURN_TO_STOCK */, &a)?;
+        Ok(())
+    }
+
+    /// Refresh App Slots. Asks the ESP32 which app slots it has and what they hold. Wire: `w\a\x`
+    pub fn refresh_app_slots(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(712 /* CMD_WIRELESS_ESP32_FLASHER_REFRESH_APP_SLOTS */, &a)?;
+        Ok(())
+    }
+
+    /// App Slot Status. Reports the app-slot sequence state and what the ESP32 last said about its slots. Wire: `w\a\v`
+    pub fn app_slot_status(&mut self) -> Result<(bool, i32, i32, i32, i32, i32, i32, i32, i32), OwError> {
+        let a = crate::transport::Args::new();
+        let mut _r = crate::transport::call(711 /* CMD_WIRELESS_ESP32_FLASHER_APP_SLOT_STATUS */, &a)?;
+        Ok((_r.u8() != 0, _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.i32()))
+    }
 }

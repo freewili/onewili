@@ -55,7 +55,7 @@ impl<'a> EthTest<'a> {
         Ok(())
     }
 
-    /// Show Stats. Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter). Wire: `i\r\t\s`
+    /// Show Stats. Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod, then the T1S mirror t1sTx t1sTxDrop t1sRx t1sRxDrop bridgeActive t1sLinkUp, then port (usb, t1s or t1l: the wire the generator and counters run on) and the T1L mirror t1lTx t1lTxDrop t1lRx t1lRxDrop bridgeT1L t1lLinkUp. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter). Keys are only ever appended. Wire: `i\r\t\s`
     pub fn eth_test_show_stats(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
         let mut _r = crate::transport::call(556 /* CMD_IO_T1S_ETH_TEST_ETH_TEST_SHOW_STATS */, &a)?;
@@ -142,6 +142,14 @@ impl<'a> EthTest<'a> {
         let mut a = crate::transport::Args::new();
         a.i32(value);
         let _r = crate::transport::call(557 /* CMD_IO_T1S_ETH_TEST_FRAME_TYPE */, &a)?;
+        Ok(())
+    }
+
+    /// Port. Wire the test engine runs on: usb = the USB network adapter (default; with a bridge on the generator sends onto the bridged wire), t1s = the 10BASE-T1S port, t1l = the 10BASE-T1L port. On t1s/t1l the generator transmits from that port's MAC and IP address (udp frames broadcast to its subnet), received FWET test frames and the loopback come from that port, and that port's TCP/IP interface answers ping and UDP echo. A full transmit queue on t1s/t1l is waited out rather than counted in TXfail. The generator stops when the port changes and refuses to start while the port's link is down. Wire: `i\r\t\w`
+    pub fn port(&mut self, value: i32) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(value);
+        let _r = crate::transport::call(655 /* CMD_IO_T1S_ETH_TEST_PORT */, &a)?;
         Ok(())
     }
 }

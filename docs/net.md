@@ -4,7 +4,7 @@
 
 ## net_status
 
-Status. Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only
+Status. Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt t1l_link t1l_ip t1l_mask t1l_mac t1l_rx t1l_tx t1l_rxdrop t1l_txdrop t1l_rxfilt t1l_bridge. bridge is the NCM<->T1S bridge, t1l_bridge the NCM<->T1L one. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only
 
 Wire command: `i\w\s`
 
@@ -27,7 +27,7 @@ dev.io.net.net_status()   # returns value; check dev.ok
 
 ## net_link_status
 
-Link Status. Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (which takes lwIP off both wires) is on
+Link Status. Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (bridge=) or the NCM<->T1L bridge (t1l_bridge=) is on -- either takes lwIP off the USB adapter and the bridged wire
 
 Wire command: `i\w\l`
 
@@ -351,4 +351,58 @@ dev.io().net().h_ttp_server() -> Result<(), OwError>
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
 dev.io.net.h_ttp_server()   # check dev.ok
+```
+
+## t1lip
+
+T1L IP. Static IPv4 address of the 10BASE-T1L port's own lwIP netif (dotted decimal, default 10.58.0.2 on a FreeWili 2, 10.58.0.3 on a WILi Industrial; static only, no gateway, never the default route)
+
+Wire command: `i\w\o`
+
+| Arg | Wire type |
+|---|---|
+| value |  |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.io.net.t1lip(value: str) -> Result
+```
+```c
+ow_status ow_io_net_t1lip(ow_device* dev, const char* value);
+```
+```rust
+dev.io().net().t1lip(value: &str) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.io.net.t1lip(value)   # check dev.ok
+```
+
+## t1l_netmask
+
+T1L Netmask. Static netmask of the 10BASE-T1L port's own netif (dotted decimal, default 255.255.255.0)
+
+Wire command: `i\w\n`
+
+| Arg | Wire type |
+|---|---|
+| value |  |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.io.net.t1l_netmask(value: str) -> Result
+```
+```c
+ow_status ow_io_net_t1l_netmask(ow_device* dev, const char* value);
+```
+```rust
+dev.io().net().t1l_netmask(value: &str) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.io.net.t1l_netmask(value)   # check dev.ok
 ```

@@ -28,6 +28,11 @@ impl<'a> Hardware<'a> {
         super::power_management::PowerManagement { t: self.t }
     }
 
+    /// FPGA sub-menu.
+    pub fn fpga(self) -> super::fpga::Fpga<'a> {
+        super::fpga::Fpga { t: self.t }
+    }
+
     /// Display Functions sub-menu.
     pub fn display_functions(self) -> super::display_functions::DisplayFunctions<'a> {
         super::display_functions::DisplayFunctions { t: self.t }

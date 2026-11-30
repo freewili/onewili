@@ -121,12 +121,26 @@ class Cm0Transport:
                     return None
 
     def flush_queues(self) -> None:
-        for q in (self.frames, self.events, self.lines):
+        self._drain(self.frames, self.events, self.lines)
+
+    def flush_replies(self) -> None:
+        """Stale replies only: queued events survive commands (onewili.events)."""
+        self._drain(self.frames, self.lines)
+
+    def clear_events(self) -> int:
+        return self._drain(self.events)
+
+    @staticmethod
+    def _drain(*queues) -> int:
+        count = 0
+        for q in queues:
             while True:
                 try:
                     q.get_nowait()
                 except queue.Empty:
                     break
+                count += 1
+        return count
 
     def _read_loop(self, proc) -> None:
         try:

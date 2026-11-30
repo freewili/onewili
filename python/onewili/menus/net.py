@@ -16,7 +16,7 @@ class Net(MenuBase):
 
         Wire: ``i\w\s``
 
-        Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only
+        Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt t1l_link t1l_ip t1l_mask t1l_mac t1l_rx t1l_tx t1l_rxdrop t1l_txdrop t1l_rxfilt t1l_bridge. bridge is the NCM<->T1S bridge, t1l_bridge the NCM<->T1L one. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only
 
         Returns:
             Result: Ok(status: str) or Err(message).
@@ -28,7 +28,7 @@ class Net(MenuBase):
 
         Wire: ``i\w\l``
 
-        Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (which takes lwIP off both wires) is on
+        Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (bridge=) or the NCM<->T1L bridge (t1l_bridge=) is on -- either takes lwIP off the USB adapter and the bridged wire
 
         Returns:
             Result: Ok(info: str) or Err(message).
@@ -186,10 +186,34 @@ class Net(MenuBase):
 
         When on (default), the device runs the UDP echo server on port 5556, the UDP 5555 sink (swallows stray FWET test datagrams) and the TCP echo server on port 7 on every netif. Turning it off aborts live echo connections
 
+        Each call toggles the setting. ``set_echo_servers(on)`` sets it and ``get_echo_servers()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("e", [], [])
+
+    def set_echo_servers(self, on: bool) -> Result:
+        r"""Echo Servers: switch it on (True) or off (False).
+
+        Wire: ``i\w\e 1`` / ``i\w\e 0``, then ``i\w\e?`` to confirm the value took (saved on the board like a toggle).
+
+        When on (default), the device runs the UDP echo server on port 5556, the UDP 5555 sink (swallows stray FWET test datagrams) and the TCP echo server on port 7 on every netif. Turning it off aborts live echo connections
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("e", on)
+
+    def get_echo_servers(self) -> Result:
+        r"""Echo Servers: read whether it is on (no side effect).
+
+        Wire: ``i\w\e?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("e", ["bool"])
 
     def h_ttp_server(self) -> Result:
         r"""HTTP Server.
@@ -198,7 +222,61 @@ class Net(MenuBase):
 
         When on (default), the device serves an HTML status page on port 80 (GET /) and the plain-text Status line (GET /status)
 
+        Each call toggles the setting. ``set_h_ttp_server(on)`` sets it and ``get_h_ttp_server()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("t", [], [])
+
+    def set_h_ttp_server(self, on: bool) -> Result:
+        r"""HTTP Server: switch it on (True) or off (False).
+
+        Wire: ``i\w\t 1`` / ``i\w\t 0``, then ``i\w\t?`` to confirm the value took (saved on the board like a toggle).
+
+        When on (default), the device serves an HTML status page on port 80 (GET /) and the plain-text Status line (GET /status)
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("t", on)
+
+    def get_h_ttp_server(self) -> Result:
+        r"""HTTP Server: read whether it is on (no side effect).
+
+        Wire: ``i\w\t?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("t", ["bool"])
+
+    def t1lip(self, value: str) -> Result:
+        r"""T1L IP.
+
+        Wire: ``i\w\o``
+
+        Static IPv4 address of the 10BASE-T1L port's own lwIP netif (dotted decimal, default 10.58.0.2 on a FreeWili 2, 10.58.0.3 on a WILi Industrial; static only, no gateway, never the default route)
+
+        Args:
+            value: value ().
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("o", [encoding.enc_str(value)], [])
+
+    def t1l_netmask(self, value: str) -> Result:
+        r"""T1L Netmask.
+
+        Wire: ``i\w\n``
+
+        Static netmask of the 10BASE-T1L port's own netif (dotted decimal, default 255.255.255.0)
+
+        Args:
+            value: value ().
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("n", [encoding.enc_str(value)], [])

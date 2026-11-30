@@ -12,13 +12,49 @@ class MenuBase:
         self._transport = transport
         self._nav_path = nav_path  # hotkeys from the root, e.g. "i\\j"
 
+    def _path(self, hotkey: str) -> str:
+        return f"{self._nav_path}\\{hotkey}" if self._nav_path else hotkey
+
     def _call(self, hotkey: str, args: "list[str]", returns: "list[str]",
               timeout: float = DEFAULT_TIMEOUT) -> Result:
-        path = f"{self._nav_path}\\{hotkey}" if self._nav_path else hotkey
+        path = self._path(hotkey)
         cmd = path
         if args:
             cmd += " " + " ".join(args)
-        self._transport.flush_queues()
+        return self._exchange(cmd, path, returns, timeout)
+
+    def _query(self, hotkey: str, returns: "list[str]",
+               timeout: float = DEFAULT_TIMEOUT) -> Result:
+        """A setting's current value: '<path>?' reads it without changing it."""
+        path = self._path(hotkey)
+        return self._exchange(path + "?", path, returns, timeout)
+
+    def _set_bool(self, hotkey: str, on: bool, timeout: float = DEFAULT_TIMEOUT) -> Result:
+        """Set a boolean setting to `on` ('<path> 1' / '<path> 0'), then read it
+        back. The read-back is what makes Ok trustworthy: firmware older than
+        explicit boolean settings toggles on any argument, and a setting hook
+        may refuse a value."""
+        res = self._call(hotkey, [encoding.enc_bool(on)], [], timeout)
+        if res.is_err():
+            return res
+        now = self._query(hotkey, ["bool"], timeout)
+        if now.is_err():
+            return now
+        if now.ok() != bool(on):
+            want, got = ("on", "off") if on else ("off", "on")
+            return Err(f"'{self._path(hotkey)}' is {got} after setting it {want} (firmware "
+                       "without explicit on/off settings toggles instead; update it)")
+        return Ok(None)
+
+    def _flush_replies(self) -> None:
+        # Stale replies only: queued events survive commands. A transport
+        # without flush_replies (custom/older ones) falls back to flushing all.
+        flush = getattr(self._transport, "flush_replies", None)
+        (flush if flush is not None else self._transport.flush_queues)()
+
+    def _exchange(self, cmd: str, path: str, returns: "list[str]",
+                  timeout: float = DEFAULT_TIMEOUT) -> Result:
+        self._flush_replies()
         self._transport.send(cmd)
         frame = self._transport.wait_frame(timeout)
         if frame is None:

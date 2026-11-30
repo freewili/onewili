@@ -178,4 +178,43 @@ impl<'a> Esp32Flasher<'a> {
         let partition_count = encoding::tok_int(&mut toks)? as i32;
         Ok((flashing, progress, partition_index, partition_count))
     }
+
+    /// Start App ESP32 Half. Starts the ESP32 half carried inside a two-processor app UF2. Wire: `w\a\u`
+    pub fn start_app_esp32(&mut self, path: &str) -> Result<(), OwError> {
+        let mut cmd = String::from("w\\a\\u");
+        encoding::push_str(&mut cmd, path);
+        self.t.call(&cmd)?;
+        Ok(())
+    }
+
+    /// Return ESP32 To Stock. Restarts the ESP32 into its stock firmware. Wire: `w\a\l`
+    pub fn return_to_stock(&mut self) -> Result<(), OwError> {
+        let cmd = String::from("w\\a\\l");
+        self.t.call(&cmd)?;
+        Ok(())
+    }
+
+    /// Refresh App Slots. Asks the ESP32 which app slots it has and what they hold. Wire: `w\a\x`
+    pub fn refresh_app_slots(&mut self) -> Result<(), OwError> {
+        let cmd = String::from("w\\a\\x");
+        self.t.call(&cmd)?;
+        Ok(())
+    }
+
+    /// App Slot Status. Reports the app-slot sequence state and what the ESP32 last said about its slots. Wire: `w\a\v`
+    pub fn app_slot_status(&mut self) -> Result<(bool, i32, i32, i32, i32, i32, i32, i32, i32), OwError> {
+        let cmd = String::from("w\\a\\v");
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let busy = encoding::tok_bool(&mut toks)?;
+        let state = encoding::tok_int(&mut toks)? as i32;
+        let running_slot = encoding::tok_int(&mut toks)? as i32;
+        let boot_slot = encoding::tok_int(&mut toks)? as i32;
+        let launched_slot = encoding::tok_int(&mut toks)? as i32;
+        let slot_a_flags = encoding::tok_int(&mut toks)? as i32;
+        let slot_a_size = encoding::tok_int(&mut toks)? as i32;
+        let slot_b_flags = encoding::tok_int(&mut toks)? as i32;
+        let slot_b_size = encoding::tok_int(&mut toks)? as i32;
+        Ok((busy, state, running_slot, boot_slot, launched_slot, slot_a_flags, slot_a_size, slot_b_flags, slot_b_size))
+    }
 }

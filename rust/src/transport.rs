@@ -13,6 +13,24 @@ pub const FREEWILI_VID: u16 = 0x093C;
 /// FTDI serial port.
 pub const FTDI_VID: u16 = 0x0403;
 
+/// Boards whose binary event stream is a SECOND CDC on the board's own USB
+/// device instead of an FTDI port: (VID, PID, console interface, binary-event
+/// interface). Matched by USB interface number (serialport feature
+/// `usbportinfo-interface`).
+pub const CDC_EVENT_BOARDS: &[(u16, u16, u8, u8)] = &[
+    (0x093C, 0x2061, 0, 4), // WILi Industrial (DEFCON-34 badge)
+];
+
+/// Is this the binary-event CDC of a CDC_EVENT_BOARDS board? macOS reports
+/// the data interface (communication interface + 1), so accept both.
+fn is_cdc_event_port(info: &serialport::UsbPortInfo) -> bool {
+    CDC_EVENT_BOARDS.iter().any(|&(vid, pid, _console, events)| {
+        info.vid == vid
+            && info.pid == pid
+            && matches!(info.interface, Some(n) if n == events || n == events + 1)
+    })
+}
+
 #[derive(Debug)]
 pub enum OwError {
     NoDevice,
@@ -41,13 +59,14 @@ impl fmt::Display for OwError {
 impl std::error::Error for OwError {}
 
 /// Find the FreeWili serial port by USB VID. When several match, a port whose
-/// product string contains "main" (case-insensitive) is preferred.
+/// product string contains "main" (case-insensitive) is preferred. The
+/// binary-event CDC of a CDC_EVENT_BOARDS board is never a candidate.
 pub fn find_port() -> Result<String, OwError> {
     let ports = serialport::available_ports().map_err(|e| OwError::Io(e.to_string()))?;
     let mut matches: Vec<(String, String)> = Vec::new();
     for p in ports {
         if let serialport::SerialPortType::UsbPort(info) = &p.port_type {
-            if info.vid == FREEWILI_VID {
+            if info.vid == FREEWILI_VID && !is_cdc_event_port(info) {
                 let product = info.product.clone().unwrap_or_default();
                 matches.push((p.port_name.clone(), product));
             }
@@ -72,16 +91,23 @@ pub fn find_port() -> Result<String, OwError> {
 
 /// Find the FreeWili binary (FTDI/WILI) port. Matched by FTDI VID only -
 /// NEVER by the "FW2" product substring: the main text port's product
-/// string is "FW2 v01" and would false-match.
+/// string is "FW2 v01" and would false-match. With no FTDI present, the
+/// binary-event CDC of a CDC_EVENT_BOARDS board (by interface number).
 pub fn find_binary_port() -> Result<String, OwError> {
     let ports = serialport::available_ports().map_err(|e| OwError::Io(e.to_string()))?;
     let mut matches: Vec<String> = Vec::new();
+    let mut cdc_matches: Vec<String> = Vec::new();
     for p in ports {
         if let serialport::SerialPortType::UsbPort(info) = &p.port_type {
             if info.vid == FTDI_VID {
                 matches.push(p.port_name.clone());
+            } else if is_cdc_event_port(info) {
+                cdc_matches.push(p.port_name.clone());
             }
         }
+    }
+    if matches.is_empty() {
+        matches = cdc_matches;
     }
     match matches.len() {
         0 => Err(OwError::NoDevice),

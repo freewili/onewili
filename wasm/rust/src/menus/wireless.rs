@@ -56,7 +56,7 @@ impl<'a> Wireless<'a> {
     pub fn e_sp32_mode(&mut self, value: i32) -> Result<(), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(value);
-        let _r = crate::transport::call(624 /* CMD_WIRELESS_E_SP32_MODE */, &a)?;
+        let _r = crate::transport::call(634 /* CMD_WIRELESS_E_SP32_MODE */, &a)?;
         Ok(())
     }
 }

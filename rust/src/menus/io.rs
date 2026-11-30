@@ -96,4 +96,19 @@ impl<'a> Io<'a> {
     pub fn net(self) -> super::net::Net<'a> {
         super::net::Net { t: self.t }
     }
+
+    /// Ethernet 10BaseT1L sub-menu.
+    pub fn t1l(self) -> super::t1l::T1l<'a> {
+        super::t1l::T1l { t: self.t }
+    }
+
+    /// SAE J1708 sub-menu.
+    pub fn j1708(self) -> super::j1708::J1708<'a> {
+        super::j1708::J1708 { t: self.t }
+    }
+
+    /// Modbus RTU sub-menu.
+    pub fn modbus(self) -> super::modbus::Modbus<'a> {
+        super::modbus::Modbus { t: self.t }
+    }
 }

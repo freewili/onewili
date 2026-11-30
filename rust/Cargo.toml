@@ -5,4 +5,4 @@ edition = "2021"
 description = "OneWili API - generated Rust bindings for the FreeWili serial menu system"
 
 [dependencies]
-serialport = "4"
+serialport = { version = "4", features = ["usbportinfo-interface"] }

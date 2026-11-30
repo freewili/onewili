@@ -57,7 +57,7 @@ impl<'a> System<'a> {
         let mut a = crate::transport::Args::new();
         a.i32(dst);
         a.bytes(data);
-        let mut _r = crate::transport::call(625 /* CMD_HARDWARE_SYSTEM_STREAM_WRITE */, &a)?;
+        let mut _r = crate::transport::call(708 /* CMD_HARDWARE_SYSTEM_STREAM_WRITE */, &a)?;
         Ok(_r.u8() != 0)
     }
 
@@ -65,14 +65,14 @@ impl<'a> System<'a> {
     pub fn stream_poll(&mut self, max: i32) -> Result<(i32, i32, i32, Vec<u8>), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(max);
-        let mut _r = crate::transport::call(626 /* CMD_HARDWARE_SYSTEM_STREAM_POLL */, &a)?;
+        let mut _r = crate::transport::call(707 /* CMD_HARDWARE_SYSTEM_STREAM_POLL */, &a)?;
         Ok((_r.i32(), _r.i32(), _r.i32(), _r.bytes()))
     }
 
     /// Stream Status. Peer-stream state for the calling client: the datagram MTU, datagrams waiting in its queue, datagrams addressed to it that MAIN dropped, and datagrams it sent that MAIN dropped.. Wire: `h\a\c`
     pub fn stream_status(&mut self) -> Result<(i32, i32, i32, i32), OwError> {
         let a = crate::transport::Args::new();
-        let mut _r = crate::transport::call(627 /* CMD_HARDWARE_SYSTEM_STREAM_STATUS */, &a)?;
+        let mut _r = crate::transport::call(706 /* CMD_HARDWARE_SYSTEM_STREAM_STATUS */, &a)?;
         Ok((_r.i32(), _r.i32(), _r.i32(), _r.i32()))
     }
 }

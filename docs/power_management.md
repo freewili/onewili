@@ -292,6 +292,158 @@ The C and Rust signatures above are also the WASM guest signatures - the device 
 dev.hardware.power_management.get_control_lines()   # returns value; check dev.ok
 ```
 
+## set_usb_host_port_power
+
+Set USB Host Port Power. Switches power to one USB-A host port (1-3) on or off. Sets the commanded state; there is no VBUS sense. A display CPU reboot turns all three ports back on.
+
+#### Set USB Host Port Power
+
+Each of the three USB-A host ports has its own power switch. This command turns one of them on or off.
+
+##### Usage
+
+```
+u 1 0
+```
+
+turns port 1 off; `u 1 1` turns it back on.
+
+##### Arguments
+
+- `port` - 1, 2 or 3.
+- `on` - 1 = power on, 0 = power off.
+
+##### Notes
+
+- This is the commanded state. The board cannot measure each port's VBUS, so Ok means the switch was set, not that a device is drawing power.
+- The setting is kept while the display CPU runs, including when its sensor power zone (1) is cycled. Rebooting the display CPU turns all three ports back on, which is also the power-up default.
+- Failed means the display CPU answered but could not reach its IO expander (power zone 1 off); the port is switched as soon as that zone is back. No answer from the display is also reported as Failed.
+- Get USB Host Port Power (`p`) reads all three back.
+
+Wire command: `h\p\u`
+
+| Arg | Wire type |
+|---|---|
+| port | decS32 |
+| on | bool |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.hardware.power_management.set_usb_host_port_power(port: int, on: bool) -> Result
+```
+```c
+ow_status ow_hardware_power_management_set_usb_host_port_power(ow_device* dev, int32_t port, bool on);
+```
+```rust
+dev.hardware().power_management().set_usb_host_port_power(port: i32, on: bool) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.hardware.power_management.set_usb_host_port_power(port, on)   # check dev.ok
+```
+
+## get_usb_host_port_power
+
+Get USB Host Port Power. Reads the commanded power state of USB-A host ports 1-3 (1 = on). There is no VBUS sense; this is what was last set.
+
+#### Get USB Host Port Power
+
+Reports whether each of the three USB-A host ports is switched on.
+
+##### Usage
+
+```
+p
+```
+
+##### Returns
+
+Three flags, ports 1, 2 and 3 in that order, 1 meaning the port is switched on.
+
+##### Notes
+
+- This is the commanded state held by the display CPU, not a measurement: the board has no per-port VBUS sense.
+- All three ports are on after the display CPU boots.
+- Set USB Host Port Power (`u`) changes one port.
+
+Wire command: `h\p\p`
+
+Returns: p1 (bool), p2 (bool), p3 (bool)
+
+```python
+dev.hardware.power_management.get_usb_host_port_power() -> Result
+```
+```c
+ow_status ow_hardware_power_management_get_usb_host_port_power(ow_device* dev, bool* p1, bool* p2, bool* p3);
+```
+```rust
+dev.hardware().power_management().get_usb_host_port_power() -> Result<(bool, bool, bool), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.hardware.power_management.get_usb_host_port_power()   # returns value; check dev.ok
+```
+
+## power_cycle_reboot
+
+Power Cycle Reboot. Switches every power zone except zone 1 off for the given seconds (1-30, default 2), restores them, then cold-restarts the main and display CPUs. Ok is sent before USB drops.
+
+#### Power Cycle Reboot
+
+Switches the board's peripherals off for a few seconds, puts them back, then restarts the main CPU and the display CPU from a cold start. Use it to recover a board that has got itself stuck without unplugging it.
+
+##### Usage
+
+```
+r 2
+```
+
+##### Arguments
+
+- `seconds` - how long the peripherals stay off, 1 to 30. 0 or anything out of range uses 2.
+
+##### What happens
+
+1. Ok is printed straight away. The USB hub is one of the things switched off, so the console connection drops a moment later and nothing more arrives over it.
+2. Every power zone except zone 1 is switched off, and the three USB-A host ports with them: the screen, audio, radios, ESP32, FPGA, SD card, USB hub, LEDs, analog, NFC/RFID, FTDI, CAN, the debug processor and the Linux CPU. The LoRa module and the Linux CPU are also held in reset.
+3. After the off time the zones and host ports go back to how they were.
+4. The display CPU's power is removed and the main CPU restarts; the main CPU then powers the display CPU back up. Both start from cold.
+
+Expect the board to be back on USB roughly 10 to 15 seconds plus the off time after the command.
+
+##### Notes
+
+- Zone 1 (sensors and the IO expanders) and the power controller itself stay powered, so this is not a full battery-pull power cycle.
+- The Linux CPU loses power without shutting down. If it is writing to its SD card at the time, that card can be corrupted.
+- If no zone state has arrived from the power controller yet, only the two CPUs are restarted.
+- Every step has a time limit, so the restart happens even if a step never confirms.
+
+Wire command: `h\p\r`
+
+| Arg | Wire type |
+|---|---|
+| seconds | decS32 |
+
+Returns: none (Ok/Err only)
+
+```python
+dev.hardware.power_management.power_cycle_reboot(seconds: int) -> Result
+```
+```c
+ow_status ow_hardware_power_management_power_cycle_reboot(ow_device* dev, int32_t seconds);
+```
+```rust
+dev.hardware().power_management().power_cycle_reboot(seconds: i32) -> Result<(), OwError>
+```
+
+The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
+```rthon
+dev.hardware.power_management.power_cycle_reboot(seconds)   # check dev.ok
+```
+
 ## Events
 
 Spontaneous frames this menu emits (not command responses). Text events arrive as `[*<id> ...]` frames (Python: `Transport.events`; C: `ow_poll_text_event`; Rust: `poll_event` -> `Event::Text`); binary events use the binary API below. The on-device rthon and WASM bindings do not receive event streams; menus that expose a polled receive command (for example `receive_canfd`) are the on-device path.
