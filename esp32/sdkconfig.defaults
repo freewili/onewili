@@ -1,0 +1,23 @@
+# Settings an app for the FreeWili 2's ESP32-C5 needs. Layer your own
+# sdkconfig.defaults over these (SDKCONFIG_DEFAULTS takes a list).
+
+# The module is an ESP32-C5-WROOM-1-N8R8: 8 MB flash, 8 MB quad PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_HEADER_FLASHSIZE_UPDATE=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_QUAD=y
+CONFIG_SPIRAM_USE_MALLOC=y
+# Small allocations go to PSRAM; internal RAM is for DMA buffers and stacks.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=2048
+
+# The board's partition table. Set CONFIG_PARTITION_TABLE_CUSTOM_FILENAME to
+# the path of the partitions.csv shipped beside this file.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+
+# The link to the main CPU runs at 8 Mbaud; its interrupt must not wait on
+# flash operations.
+CONFIG_UART_ISR_IN_IRAM=y
+
+# Logs go to the ESP32-C5's own USB port. UART0 is the link to the main CPU
+# and must carry nothing else.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y

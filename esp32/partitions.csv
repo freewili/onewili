@@ -1,0 +1,19 @@
+# FreeWili 2 ESP32-C5 partition table.
+#
+# This is the layout the board's own ESP32 firmware uses. Build your app
+# against it unchanged: the main CPU writes only your app image, into ota_0 or
+# ota_1, and the table itself stays the one the stock firmware installed.
+#
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+# The stock firmware. Never written by an app.
+factory,  app,  factory, 0x10000,  2M
+storage,  data, spiffs,  0x210000, 16K
+# Boot selection: blank starts the stock firmware.
+otadata,  data, ota,     0x214000, 0x2000
+# Settings for apps, apart from the stock firmware's `nvs`.
+nvs_app,  data, nvs,     0x216000, 0x6000
+# App slots A and B. An app image can be written to either.
+ota_0,    app,  ota_0,   0x220000, 0x2F0000
+ota_1,    app,  ota_1,   0x510000, 0x2F0000
