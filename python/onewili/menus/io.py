@@ -23,6 +23,9 @@ from .nice_usb import NiceUsb
 from .cdc_perf import CdcPerf
 from .t1s import T1S
 from .net import Net
+from .t1l import T1L
+from .j1708 import J1708
+from .modbus import Modbus
 
 
 class IO(MenuBase):
@@ -48,3 +51,6 @@ class IO(MenuBase):
         self.cdc_perf = CdcPerf(transport, nav_path + "\\y")
         self.t1s = T1S(transport, nav_path + "\\r")
         self.net = Net(transport, nav_path + "\\w")
+        self.t1l = T1L(transport, nav_path + "\\t")
+        self.j1708 = J1708(transport, nav_path + "\\v")
+        self.modbus = Modbus(transport, nav_path + "\\x")

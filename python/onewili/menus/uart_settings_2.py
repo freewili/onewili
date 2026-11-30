@@ -33,10 +33,34 @@ class UARTSettings(MenuBase):
 
         Enable RTS hardware handshaking
 
+        Each call toggles the setting. ``set_r_ts_hand_shaking(on)`` sets it and ``get_r_ts_hand_shaking()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("r", [], [])
+
+    def set_r_ts_hand_shaking(self, on: bool) -> Result:
+        r"""RTS Hand Shaking: switch it on (True) or off (False).
+
+        Wire: ``h\s\u\r 1`` / ``h\s\u\r 0``, then ``h\s\u\r?`` to confirm the value took (saved on the board like a toggle).
+
+        Enable RTS hardware handshaking
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("r", on)
+
+    def get_r_ts_hand_shaking(self) -> Result:
+        r"""RTS Hand Shaking: read whether it is on (no side effect).
+
+        Wire: ``h\s\u\r?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("r", ["bool"])
 
     def c_ts_hand_shaking(self) -> Result:
         r"""CTS Hand Shaking.
@@ -45,10 +69,34 @@ class UARTSettings(MenuBase):
 
         Enable CTS hardware handshaking
 
+        Each call toggles the setting. ``set_c_ts_hand_shaking(on)`` sets it and ``get_c_ts_hand_shaking()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("c", [], [])
+
+    def set_c_ts_hand_shaking(self, on: bool) -> Result:
+        r"""CTS Hand Shaking: switch it on (True) or off (False).
+
+        Wire: ``h\s\u\c 1`` / ``h\s\u\c 0``, then ``h\s\u\c?`` to confirm the value took (saved on the board like a toggle).
+
+        Enable CTS hardware handshaking
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("c", on)
+
+    def get_c_ts_hand_shaking(self) -> Result:
+        r"""CTS Hand Shaking: read whether it is on (no side effect).
+
+        Wire: ``h\s\u\c?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("c", ["bool"])
 
     def data_bits(self, value: int) -> Result:
         r"""Data Bits.

@@ -137,6 +137,12 @@ impl owLEDLightShow {
     pub const ZYLON: owLEDLightShow = owLEDLightShow(11);
     pub const AUDIO: owLEDLightShow = owLEDLightShow(12);
     pub const ACCEL: owLEDLightShow = owLEDLightShow(13);
+    pub const REDDOT: owLEDLightShow = owLEDLightShow(14);
+    pub const PURPLEDOT: owLEDLightShow = owLEDLightShow(15);
+    pub const COMET: owLEDLightShow = owLEDLightShow(16);
+    pub const TWINKLE: owLEDLightShow = owLEDLightShow(17);
+    pub const FIRE: owLEDLightShow = owLEDLightShow(18);
+    pub const HUEWIPE: owLEDLightShow = owLEDLightShow(19);
 }
 
 impl std::fmt::Debug for owLEDLightShow {
@@ -156,6 +162,12 @@ impl std::fmt::Debug for owLEDLightShow {
             11 => write!(f, "owLEDLightShow::ZYLON"),
             12 => write!(f, "owLEDLightShow::AUDIO"),
             13 => write!(f, "owLEDLightShow::ACCEL"),
+            14 => write!(f, "owLEDLightShow::REDDOT"),
+            15 => write!(f, "owLEDLightShow::PURPLEDOT"),
+            16 => write!(f, "owLEDLightShow::COMET"),
+            17 => write!(f, "owLEDLightShow::TWINKLE"),
+            18 => write!(f, "owLEDLightShow::FIRE"),
+            19 => write!(f, "owLEDLightShow::HUEWIPE"),
             v => write!(f, "owLEDLightShow({})", v),
         }
     }

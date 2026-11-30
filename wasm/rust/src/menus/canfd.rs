@@ -107,4 +107,31 @@ impl<'a> Canfd<'a> {
         let mut _r = crate::transport::call(600 /* CMD_IO_CANFD_RECEIVE_CANFD */, &a)?;
         Ok((_r.u8() != 0, _r.i32(), _r.i32(), _r.u32(), _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.bytes()))
     }
+
+    /// Stream CAN(FD) List. Streams the per-filter latest-value list: one canList event per hardware-filter slot whose message changed, rate-limited, instead of every frame.. Wire: `i\c\l`
+    pub fn stream_canfd_list(&mut self, channel: i32, mode: i32, rate_ms: i32) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(channel);
+        a.i32(mode);
+        a.i32(rate_ms);
+        let _r = crate::transport::call(703 /* CMD_IO_CANFD_STREAM_CANFD_LIST */, &a)?;
+        Ok(())
+    }
+
+    /// Request CAN(FD) List. Pushes the whole CAN(FD) list (every enabled filter slot) to the host again and returns how many canList events will follow.. Wire: `i\c\a`
+    pub fn request_canfd_list(&mut self, channel: i32) -> Result<i32, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(channel);
+        let mut _r = crate::transport::call(704 /* CMD_IO_CANFD_REQUEST_CANFD_LIST */, &a)?;
+        Ok(_r.i32())
+    }
+
+    /// Read CAN(FD) List Entry. Returns one slot of the CAN(FD) list: frames accepted by that hardware filter and the latest message it accepted (arms tracking on first use).. Wire: `i\c\g`
+    pub fn read_canfd_list_entry(&mut self, channel: i32, index: i32) -> Result<(i32, u32, i32, i32, i32, Vec<u8>), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(channel);
+        a.i32(index);
+        let mut _r = crate::transport::call(705 /* CMD_IO_CANFD_READ_CANFD_LIST_ENTRY */, &a)?;
+        Ok((_r.i32(), _r.u32(), _r.i32(), _r.i32(), _r.i32(), _r.bytes()))
+    }
 }

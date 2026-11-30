@@ -209,3 +209,124 @@ Three flags in that order, 1 meaning the line is high. For zones 18 and 19 high 
             Result: Ok(wio_released: bool, cm0_released: bool, main_rst_high: bool) or Err(message).
         """
         return self._call("n", [], ["bool", "bool", "bool"])
+
+    def set_usb_host_port_power(self, port: int, on: bool) -> Result:
+        r"""Set USB Host Port Power.
+
+        Wire: ``h\p\u``
+
+        Switches power to one USB-A host port (1-3) on or off. Sets the commanded state; there is no VBUS sense. A display CPU reboot turns all three ports back on.
+
+        # Set USB Host Port Power
+
+Each of the three USB-A host ports has its own power switch. This command turns one of them on or off.
+
+## Usage
+
+```
+u 1 0
+```
+
+turns port 1 off; `u 1 1` turns it back on.
+
+## Arguments
+
+- `port` - 1, 2 or 3.
+- `on` - 1 = power on, 0 = power off.
+
+## Notes
+
+- This is the commanded state. The board cannot measure each port's VBUS, so Ok means the switch was set, not that a device is drawing power.
+- The setting is kept while the display CPU runs, including when its sensor power zone (1) is cycled. Rebooting the display CPU turns all three ports back on, which is also the power-up default.
+- Failed means the display CPU answered but could not reach its IO expander (power zone 1 off); the port is switched as soon as that zone is back. No answer from the display is also reported as Failed.
+- Get USB Host Port Power (`p`) reads all three back.
+
+        Enter port (1-3) and 1 for on or 0 for off
+
+        Args:
+            port: port (decS32).
+            on: on (bool).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("u", [encoding.enc_int(port), encoding.enc_bool(on)], [])
+
+    def get_usb_host_port_power(self) -> Result:
+        r"""Get USB Host Port Power.
+
+        Wire: ``h\p\p``
+
+        Reads the commanded power state of USB-A host ports 1-3 (1 = on). There is no VBUS sense; this is what was last set.
+
+        # Get USB Host Port Power
+
+Reports whether each of the three USB-A host ports is switched on.
+
+## Usage
+
+```
+p
+```
+
+## Returns
+
+Three flags, ports 1, 2 and 3 in that order, 1 meaning the port is switched on.
+
+## Notes
+
+- This is the commanded state held by the display CPU, not a measurement: the board has no per-port VBUS sense.
+- All three ports are on after the display CPU boots.
+- Set USB Host Port Power (`u`) changes one port.
+
+        Returns:
+            Result: Ok(p1: bool, p2: bool, p3: bool) or Err(message).
+        """
+        return self._call("p", [], ["bool", "bool", "bool"])
+
+    def power_cycle_reboot(self, seconds: int) -> Result:
+        r"""Power Cycle Reboot.
+
+        Wire: ``h\p\r``
+
+        Switches every power zone except zone 1 off for the given seconds (1-30, default 2), restores them, then cold-restarts the main and display CPUs. Ok is sent before USB drops.
+
+        # Power Cycle Reboot
+
+Switches the board's peripherals off for a few seconds, puts them back, then restarts the main CPU and the display CPU from a cold start. Use it to recover a board that has got itself stuck without unplugging it.
+
+## Usage
+
+```
+r 2
+```
+
+## Arguments
+
+- `seconds` - how long the peripherals stay off, 1 to 30. 0 or anything out of range uses 2.
+
+## What happens
+
+1. Ok is printed straight away. The USB hub is one of the things switched off, so the console connection drops a moment later and nothing more arrives over it.
+2. Every power zone except zone 1 is switched off, and the three USB-A host ports with them: the screen, audio, radios, ESP32, FPGA, SD card, USB hub, LEDs, analog, NFC/RFID, FTDI, CAN, the debug processor and the Linux CPU. The LoRa module and the Linux CPU are also held in reset.
+3. After the off time the zones and host ports go back to how they were.
+4. The display CPU's power is removed and the main CPU restarts; the main CPU then powers the display CPU back up. Both start from cold.
+
+Expect the board to be back on USB roughly 10 to 15 seconds plus the off time after the command.
+
+## Notes
+
+- Zone 1 (sensors and the IO expanders) and the power controller itself stay powered, so this is not a full battery-pull power cycle.
+- The Linux CPU loses power without shutting down. If it is writing to its SD card at the time, that card can be corrupted.
+- If no zone state has arrived from the power controller yet, only the two CPUs are restarted.
+- Every step has a time limit, so the restart happens even if a step never confirms.
+
+        Enter the off time in seconds (1-30)
+
+        Args:
+            seconds: seconds (decS32).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("r", [encoding.enc_int(seconds)], [])

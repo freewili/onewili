@@ -91,9 +91,33 @@ class T1S(MenuBase):
 
         Wire: ``i\r\b``
 
-        When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. Always off after a reboot
+        When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. One bridge at a time: turning this on turns the 10BaseT1L menu's Bridge off. Always off after a reboot
+
+        Each call toggles the setting. ``set_bridge(on)`` sets it and ``get_bridge()`` reads it.
 
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("b", [], [])
+
+    def set_bridge(self, on: bool) -> Result:
+        r"""Bridge: switch it on (True) or off (False).
+
+        Wire: ``i\r\b 1`` / ``i\r\b 0``, then ``i\r\b?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. One bridge at a time: turning this on turns the 10BaseT1L menu's Bridge off. Always off after a reboot
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("b", on)
+
+    def get_bridge(self) -> Result:
+        r"""Bridge: read whether it is on (no side effect).
+
+        Wire: ``i\r\b?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("b", ["bool"])

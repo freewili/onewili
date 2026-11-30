@@ -67,6 +67,12 @@ class owLEDLightShow(enum.IntEnum):
     ZYLON = 11
     AUDIO = 12
     ACCEL = 13
+    REDDOT = 14
+    PURPLEDOT = 15
+    COMET = 16
+    TWINKLE = 17
+    FIRE = 18
+    HUEWIPE = 19
 
 
 class owSerialLEDType(enum.IntEnum):

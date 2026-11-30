@@ -67,4 +67,5 @@ dev.hardware.set_time(year, month, day, hour, min, sec)   # check dev.ok
 - [System Functions](system.md) - `dev.hardware.system`
 - [File System](file_system.md) - `dev.hardware.file_system`
 - [Power Management](power_management.md) - `dev.hardware.power_management`
+- [FPGA](fpga.md) - `dev.hardware.fpga`
 - [Display Functions](display_functions.md) - `dev.hardware.display_functions`

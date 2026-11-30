@@ -63,7 +63,7 @@ class Wifi(MenuBase):
         """
         return self._call("a", [encoding.enc_str(ssid), encoding.enc_str(password), encoding.enc_int(authmode), encoding.enc_bool(hidessid)], [])
 
-    def on_discconect_from_station(self) -> Result:
+    def on_stop_access_point(self) -> Result:
         r"""Stop Access Point.
 
         Wire: ``w\w\t``
@@ -107,7 +107,7 @@ class Wifi(MenuBase):
         """
         return self._call("c", [encoding.enc_str(ssid), encoding.enc_str(password)], [])
 
-    def on_discconect_from_station_2(self) -> Result:
+    def on_discconect_from_station(self) -> Result:
         r"""Disconnect From Wifi Access Point.
 
         Wire: ``w\w\f``

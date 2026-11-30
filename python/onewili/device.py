@@ -20,6 +20,7 @@ class OneWili:
         self._binary_port = binary_port
         self._binary = None
         self._files = None
+        self._events = None
         self._streams = None
         self.io = IO(self._transport, "i")
         self.gui = GUI(self._transport, "g")
@@ -34,6 +35,36 @@ class OneWili:
         self._transport.open()
         return self
 
+    def _event_reader(self):
+        if self._events is None:
+            from .event_specs import TEXT_EVENTS
+            from .events import EventReader
+            self._events = EventReader(self._transport, TEXT_EVENTS)
+        return self._events
+
+    def next_event(self, timeout: "float | None" = None, paths=None):
+        """The next text event ([*name ...] frame) as an events.Event, oldest
+        first, or None when none arrives within `timeout` seconds (None waits
+        until one does, 0 does not wait).
+
+        paths limits it to some events: a name ("modbus"), a menu object
+        (dev.io.j1708: the events it declares) or a list of those; the others
+        stay queued for later reads. Commands never discard queued events, so
+        commands and event reads can be interleaved freely.
+        """
+        return self._event_reader().next(timeout, paths)
+
+    def listen(self, paths=None, timeout: "float | None" = None, *,
+               duration: "float | None" = None):
+        """Iterate text events as they arrive (see next_event for paths).
+        Ends after `timeout` seconds without one, or `duration` seconds in
+        all; with neither it runs until the caller breaks out (or Ctrl+C).
+        Commands may be sent from inside the loop."""
+        return self._event_reader().listen(paths, timeout, duration=duration)
+
+    def clear_events(self) -> int:
+        """Discard every queued text event; returns how many there were."""
+        return self._event_reader().clear()
     def open_binary(self, *, raw: bool = False, queue_size: int = 256) -> "OneWili":
         """Open streaming. raw=True delivers RawFrame for every message type."""
         if self._binary is not None:

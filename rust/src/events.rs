@@ -45,12 +45,26 @@ pub struct LogicAnalyzerReportEvent {
     pub sample_data: Vec<u8>, // digital then analog bytes, ring order
 }
 
+/// zoomioReport - ZoomIO output message report (binary API, Stream ZoomIO Data o on): start time and duration in nanoseconds on the event clock, the message length, status (non-zero = earlier messages were lost: bit 0 Overflow, bit 1 Oversize), then the whole message's data bytes zero-padded to a multiple of 4. One frame per message; a frame that does not fit the binary queue is skipped. `apiFrame_zoomioReport`, 24 bytes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ZoomioReportEvent {
+    pub time_stamp_ns: u64,   // ui64TimeStampNs @ 0
+    pub duration_ns: u64,   // ui64DurationNs @ 8
+    pub length: u16,   // ui16Length @ 16
+    pub status: u8,   // ui8Status @ 18
+    pub reserved0: u8,   // ui8Reserved0 @ 19
+    pub reserved1: u32,   // ui32Reserved1 @ 20
+    pub error: bool,   // frame header error bit
+    pub sample_data: Vec<u8>, // bytes after the fixed fields, zero-padded to 4
+}
+
 /// Any event the device can deliver via `OneWili::poll_event`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
     CanRxReport(CanRxReportEvent),
     GpioReport(GpioReportEvent),
     LogicAnalyzerReport(LogicAnalyzerReportEvent),
+    ZoomioReport(ZoomioReportEvent),
     /// Text event `[*<id> <args>]` from the main serial port.
     Text { id: String, args: String },
     /// Binary frame with no generated decoder (counted in unknown_frames).
@@ -62,6 +76,7 @@ pub const EXPECTED_SIZES: &[(u16, usize, &str)] = &[
     (1, 84, "canRxReport"),
     (0, 12, "gpioReport"),
     (2, 44, "logicAnalyzerReport"),
+    (3, 24, "zoomioReport"),
 ];
 
 /// Decode one binary frame payload. `None` = known type, wrong size.
@@ -121,6 +136,22 @@ pub fn decode(header_type: u16, payload: &[u8], error: bool) -> Option<Event> {
                 error,
             }))
         }
+        3 => {
+            if payload.len() < 24 {
+                return None;
+            }
+            if (payload.len() - 24) % 4 != 0 { return None; }
+            Some(Event::ZoomioReport(ZoomioReportEvent {
+                time_stamp_ns: u64::from_le_bytes(payload[0..8].try_into().unwrap()),
+                duration_ns: u64::from_le_bytes(payload[8..16].try_into().unwrap()),
+                length: u16::from_le_bytes(payload[16..18].try_into().unwrap()),
+                status: payload[18],
+                reserved0: payload[19],
+                reserved1: u32::from_le_bytes(payload[20..24].try_into().unwrap()),
+                sample_data: payload[24..].to_vec(),
+                error,
+            }))
+        }
         _ => Some(Event::Unknown { header_type, len: payload.len() }),
     }
 }
@@ -141,5 +172,24 @@ mod logic_analyzer_report_tests {
         }
         payload.push(1);
         assert!(decode(2, &payload, false).is_none());
+    }
+}
+
+#[cfg(test)]
+mod zoomio_report_tests {
+    use super::*;
+    #[test]
+    fn variable_samples_and_malformed_tail() {
+        let mut payload = vec![0u8; 24];
+        payload.extend_from_slice(&[0, 0xff, 0x57, 0x49]);
+        match decode(3, &payload, true).unwrap() {
+            Event::ZoomioReport(event) => {
+                assert_eq!(event.sample_data, vec![0, 0xff, 0x57, 0x49]);
+                assert!(event.error);
+            },
+            _ => panic!("wrong event"),
+        }
+        payload.push(1);
+        assert!(decode(3, &payload, false).is_none());
     }
 }

@@ -10,6 +10,7 @@ from .settings_home import SettingsHome
 from .system import System
 from .file_system import FileSystem
 from .power_management import PowerManagement
+from .fpga import FPGA
 from .display_functions import DisplayFunctions
 
 
@@ -22,6 +23,7 @@ class Hardware(MenuBase):
         self.system = System(transport, nav_path + "\\a")
         self.file_system = FileSystem(transport, nav_path + "\\x")
         self.power_management = PowerManagement(transport, nav_path + "\\p")
+        self.fpga = FPGA(transport, nav_path + "\\f")
         self.display_functions = DisplayFunctions(transport, nav_path + "\\v")
 
     def get_time(self) -> Result:

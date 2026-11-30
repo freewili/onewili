@@ -18,10 +18,34 @@ class BLESettings(MenuBase):
 
         Turn Bluetooth LE on or off
 
+        Each call toggles the setting. ``set_enable_bt(on)`` sets it and ``get_enable_bt()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("s", [], [])
+
+    def set_enable_bt(self, on: bool) -> Result:
+        r"""Enable BT: switch it on (True) or off (False).
+
+        Wire: ``h\s\b\s 1`` / ``h\s\b\s 0``, then ``h\s\b\s?`` to confirm the value took (saved on the board like a toggle).
+
+        Turn Bluetooth LE on or off
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("s", on)
+
+    def get_enable_bt(self) -> Result:
+        r"""Enable BT: read whether it is on (no side effect).
+
+        Wire: ``h\s\b\s?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("s", ["bool"])
 
     def b_t_terminal(self) -> Result:
         r"""BT <-> Terminal.
@@ -30,10 +54,34 @@ class BLESettings(MenuBase):
 
         Shown in Bluetooth LE status, but not currently used: the firmware always follows the Enable BT setting instead
 
+        Each call toggles the setting. ``set_b_t_terminal(on)`` sets it and ``get_b_t_terminal()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("t", [], [])
+
+    def set_b_t_terminal(self, on: bool) -> Result:
+        r"""BT <-> Terminal: switch it on (True) or off (False).
+
+        Wire: ``h\s\b\t 1`` / ``h\s\b\t 0``, then ``h\s\b\t?`` to confirm the value took (saved on the board like a toggle).
+
+        Shown in Bluetooth LE status, but not currently used: the firmware always follows the Enable BT setting instead
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("t", on)
+
+    def get_b_t_terminal(self) -> Result:
+        r"""BT <-> Terminal: read whether it is on (no side effect).
+
+        Wire: ``h\s\b\t?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("t", ["bool"])
 
     def b_t_advert_name(self, value: str) -> Result:
         r"""BT Advert Name.

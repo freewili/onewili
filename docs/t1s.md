@@ -128,7 +128,7 @@ dev.io.t1s.t1s_register_read(mms, address)   # returns value; check dev.ok
 
 ## bridge
 
-Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. Always off after a reboot
+Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. One bridge at a time: turning this on turns the 10BaseT1L menu's Bridge off. Always off after a reboot
 
 Requires power zone 6 (FPGA). See [Errors](errors.md).
 

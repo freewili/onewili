@@ -1,0 +1,116 @@
+//! Ethernet 10BaseT1L menu - generated from fwMenuT1L. Do not edit.
+//! Each method packs its args into a Vec<u8> and calls the host
+//! import `ow_call(cmd_index, args, args_len, ret, ret_cap)` via
+//! crate::transport::call - the firmware assembles/decodes the
+//! wire command natively; there is no encoding/framing here.
+
+use crate::transport::OwError;
+
+pub struct T1l<'a> {
+    #[allow(dead_code)]
+    pub(crate) t: &'a mut (),
+}
+
+impl<'a> T1l<'a> {
+    /// Status. Prints one line of key=value T1L engine status: state link sqi mse phyid prot t1lTx t1lTxDrop t1lRx t1lRxDrop spiErr faults lastErr rxCrc rxDropFull, then diagnostic keys, then bridge (1 while the NCM<->T1L bridge forwards). sqi is 0..7 (7 best, -1 without link); phyid reads 0283BC91 on a live ADIN1110; prot is the CONFIG0.PROTE strap; rxCrc/rxDropFull are the chip's own MAC counters. Wire-parseable, append-only. Wire: `i\t\s`
+    pub fn t1l_status(&mut self) -> Result<String, OwError> {
+        let a = crate::transport::Args::new();
+        let mut _r = crate::transport::call(649 /* CMD_IO_T1L_T1L_STATUS */, &a)?;
+        Ok(_r.string())
+    }
+
+    /// Link Status. Reports the T1L link (up while running with the PHY linked), the engine state name, the signal quality index (0..7, -1 without link) and whether the NCM<->T1L bridge is on. Wire: `i\t\k`
+    pub fn t1l_link_status(&mut self) -> Result<String, OwError> {
+        let a = crate::transport::Args::new();
+        let mut _r = crate::transport::call(645 /* CMD_IO_T1L_T1L_LINK_STATUS */, &a)?;
+        Ok(_r.string())
+    }
+
+    /// Reinit PHY. Requests a full reinit: reset pulse, identity check and configuration with the current 2.4 V and Role settings. Also clears the fault retry budget. Needs Enable on; bring-up still waits for the IO-header rail (zone 6). Wire: `i\t\i`
+    pub fn t1l_reinit(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(644 /* CMD_IO_T1L_T1L_REINIT */, &a)?;
+        Ok(())
+    }
+
+    /// Clear Counters. Zeros the T1L TX/RX/drop/error counters. The engine state, link and the chip's own MAC counters are unaffected. Wire: `i\t\c`
+    pub fn t1l_clear_counters(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(641 /* CMD_IO_T1L_T1L_CLEAR_COUNTERS */, &a)?;
+        Ok(())
+    }
+
+    /// Register Read. Reads one 32-bit ADIN1110 register over the OPEN Alliance SPI protocol: MMS 0 is control/status (PHYID at 1, CONFIG0 at 4, STATUS0 at 8), MMS 1 the MAC (statistics counters at A0..AD). Requires the part to be configured or running. Wire: `i\t\g`
+    pub fn t1l_register_read(&mut self, mms: u8, address: u32) -> Result<u32, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.u8(mms);
+        a.u32(address);
+        let mut _r = crate::transport::call(643 /* CMD_IO_T1L_T1L_REGISTER_READ */, &a)?;
+        Ok(_r.u32())
+    }
+
+    /// PHY Read. Reads one 16-bit PHY register through the ADIN1110's clause-45 MDIO bridge: device 1 PMA/PMD, 3 PCS, 7 autonegotiation, 1E vendor. Requires the part to be configured or running. Wire: `i\t\r`
+    pub fn t1l_phy_read(&mut self, device: u8, register: u32) -> Result<u32, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.u8(device);
+        a.u32(register);
+        let mut _r = crate::transport::call(648 /* CMD_IO_T1L_T1L_PHY_READ */, &a)?;
+        Ok(_r.u32())
+    }
+
+    /// PHY Write. Writes one 16-bit PHY register through the clause-45 MDIO bridge and reads it back. A development escape hatch: it can drop the link; Reinit returns to the configured state. Wire: `i\t\w`
+    pub fn t1l_phy_write(&mut self, device: u8, register: u32, value: u32) -> Result<u32, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.u8(device);
+        a.u32(register);
+        a.u32(value);
+        let mut _r = crate::transport::call(651 /* CMD_IO_T1L_T1L_PHY_WRITE */, &a)?;
+        Ok(_r.u32())
+    }
+
+    /// Loopback Test. Puts the PHY in PMA local loopback, sends recognizable test frames (sizes cycling 60..1514) through the normal SPI data path and checks each comes back byte for byte, then reinitializes. Needs no cable, and the pair must be quiet: a running link partner keeps the loopback from training (disable or unplug it first). Drops any live link for about a second. Wire: `i\t\l`
+    pub fn t1l_loopback_test(&mut self, frames: i32) -> Result<String, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(frames);
+        let mut _r = crate::transport::call(646 /* CMD_IO_T1L_T1L_LOOPBACK_TEST */, &a)?;
+        Ok(_r.string())
+    }
+
+    /// Send Test Frames. Sends broadcast test frames (EtherType 0x88B5, payload 'FreeWili T1L test' + sequence number + a byte pattern up to Size) onto the T1L wire, paced by the engine's TX credits; the link partner's t1lRx counter shows them. Wire: `i\t\x`
+    pub fn t1l_send_test_frames(&mut self, count: i32, size: i32) -> Result<String, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(count);
+        a.i32(size);
+        let mut _r = crate::transport::call(652 /* CMD_IO_T1L_T1L_SEND_TEST_FRAMES */, &a)?;
+        Ok(_r.string())
+    }
+
+    /// Enable. When on, the T1L engine brings the ADIN1110 up whenever the IO-header rail is powered and keeps it serviced; when off, the part is held in reset and the header pins are released. On a FreeWili 2 with no Orca fitted the engine gives up quietly after its retries. Wire: `i\t\e`
+    pub fn enable(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(642 /* CMD_IO_T1L_ENABLE */, &a)?;
+        Ok(())
+    }
+
+    /// High Amplitude. When on, autonegotiation advertises and requests the 2.4 Vpp transmit level (longer reach; used only if the link partner is 2.4 V capable too). Off runs the standard 1.0 Vpp level. Applied by a reinit. Wire: `i\t\v`
+    pub fn high_amplitude(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(650 /* CMD_IO_T1L_HIGH_AMPLITUDE */, &a)?;
+        Ok(())
+    }
+
+    /// Role. Leader/follower preference advertised in autonegotiation: auto keeps the PHY's default, leader or follower states a preference (a link still forms when both ends prefer the same role). Applied by a reinit. Wire: `i\t\m`
+    pub fn role(&mut self, value: i32) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(value);
+        let _r = crate::transport::call(647 /* CMD_IO_T1L_ROLE */, &a)?;
+        Ok(())
+    }
+
+    /// Bridge. When on, host USB network adapter (NCM) frames forward to the T1L wire and T1L frames forward to the host (the board's own TCP/IP on the USB adapter and on T1L steps aside), and the host adapter's link mirrors the T1L link. One bridge at a time: turning this on turns the 10BaseT1S menu's Bridge off. Needs Enable on. Always off after a reboot. Wire: `i\t\b`
+    pub fn bridge(&mut self) -> Result<(), OwError> {
+        let a = crate::transport::Args::new();
+        let _r = crate::transport::call(656 /* CMD_IO_T1L_BRIDGE */, &a)?;
+        Ok(())
+    }
+}

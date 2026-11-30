@@ -81,6 +81,34 @@ impl<'a> PowerManagement<'a> {
         let main_rst_high = encoding::tok_bool(&mut toks)?;
         Ok((wio_released, cm0_released, main_rst_high))
     }
+
+    /// Set USB Host Port Power. Switches power to one USB-A host port (1-3) on or off. Sets the commanded state; there is no VBUS sense. A display CPU reboot turns all three ports back on.. Wire: `h\p\u`
+    pub fn set_usb_host_port_power(&mut self, port: i32, on: bool) -> Result<(), OwError> {
+        let mut cmd = String::from("h\\p\\u");
+        encoding::push_int(&mut cmd, port as i64);
+        encoding::push_bool(&mut cmd, on);
+        self.t.call(&cmd)?;
+        Ok(())
+    }
+
+    /// Get USB Host Port Power. Reads the commanded power state of USB-A host ports 1-3 (1 = on). There is no VBUS sense; this is what was last set.. Wire: `h\p\p`
+    pub fn get_usb_host_port_power(&mut self) -> Result<(bool, bool, bool), OwError> {
+        let cmd = String::from("h\\p\\p");
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let p1 = encoding::tok_bool(&mut toks)?;
+        let p2 = encoding::tok_bool(&mut toks)?;
+        let p3 = encoding::tok_bool(&mut toks)?;
+        Ok((p1, p2, p3))
+    }
+
+    /// Power Cycle Reboot. Switches every power zone except zone 1 off for the given seconds (1-30, default 2), restores them, then cold-restarts the main and display CPUs. Ok is sent before USB drops.. Wire: `h\p\r`
+    pub fn power_cycle_reboot(&mut self, seconds: i32) -> Result<(), OwError> {
+        let mut cmd = String::from("h\\p\\r");
+        encoding::push_int(&mut cmd, seconds as i64);
+        self.t.call(&cmd)?;
+        Ok(())
+    }
 }
 
 /// Spontaneous event frames this menu emits:

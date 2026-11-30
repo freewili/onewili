@@ -198,10 +198,34 @@ class RadioSettings(MenuBase):
 
         Turn data whitening on / off. 0 = Whitening off. 1 = Whitening on.
 
+        Each call toggles the setting. ``set_white_data(on)`` sets it and ``get_white_data()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("l", [], [])
+
+    def set_white_data(self, on: bool) -> Result:
+        r"""WhiteData: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\l 1`` / ``h\s\r\l 0``, then ``h\s\r\l?`` to confirm the value took (saved on the board like a toggle).
+
+        Turn data whitening on / off. 0 = Whitening off. 1 = Whitening on.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("l", on)
+
+    def get_white_data(self) -> Result:
+        r"""WhiteData: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\l?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("l", ["bool"])
 
     def packet_format(self, value: int) -> Result:
         r"""PacketFormat.
@@ -255,10 +279,34 @@ class RadioSettings(MenuBase):
 
         1 = CRC calculation in TX and CRC check in RX enabled. 0 = CRC disabled for TX and RX.
 
+        Each call toggles the setting. ``set_c_rc_enabled(on)`` sets it and ``get_c_rc_enabled()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("x", [], [])
+
+    def set_c_rc_enabled(self, on: bool) -> Result:
+        r"""CRCEnabled: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\x 1`` / ``h\s\r\x 0``, then ``h\s\r\x?`` to confirm the value took (saved on the board like a toggle).
+
+        1 = CRC calculation in TX and CRC check in RX enabled. 0 = CRC disabled for TX and RX.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("x", on)
+
+    def get_c_rc_enabled(self) -> Result:
+        r"""CRCEnabled: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\x?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("x", ["bool"])
 
     def c_rc_auto_flush(self) -> Result:
         r"""CRCAutoFlush.
@@ -267,10 +315,34 @@ class RadioSettings(MenuBase):
 
         Enable automatic flush of RX FIFO when CRC is not OK. This requires that only one packet is in the RXIFIFO and that packet length is limited to the RX FIFO size.
 
+        Each call toggles the setting. ``set_c_rc_auto_flush(on)`` sets it and ``get_c_rc_auto_flush()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("0", [], [])
+
+    def set_c_rc_auto_flush(self, on: bool) -> Result:
+        r"""CRCAutoFlush: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\0 1`` / ``h\s\r\0 0``, then ``h\s\r\0?`` to confirm the value took (saved on the board like a toggle).
+
+        Enable automatic flush of RX FIFO when CRC is not OK. This requires that only one packet is in the RXIFIFO and that packet length is limited to the RX FIFO size.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("0", on)
+
+    def get_c_rc_auto_flush(self) -> Result:
+        r"""CRCAutoFlush: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\0?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("0", ["bool"])
 
     def d_c_blocking_filter(self) -> Result:
         r"""DCBlockingFilter.
@@ -279,10 +351,34 @@ class RadioSettings(MenuBase):
 
         Disable digital DC blocking filter before demodulator. Only for data rates <= 250 kBaud The recommended IF frequency changes when the DC blocking is disabled. 1 = Disable (current optimized). 0 = Enable (better sensitivity).
 
+        Each call toggles the setting. ``set_d_c_blocking_filter(on)`` sets it and ``get_d_c_blocking_filter()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("r", [], [])
+
+    def set_d_c_blocking_filter(self, on: bool) -> Result:
+        r"""DCBlockingFilter: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\r 1`` / ``h\s\r\r 0``, then ``h\s\r\r?`` to confirm the value took (saved on the board like a toggle).
+
+        Disable digital DC blocking filter before demodulator. Only for data rates <= 250 kBaud The recommended IF frequency changes when the DC blocking is disabled. 1 = Disable (current optimized). 0 = Enable (better sensitivity).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("r", on)
+
+    def get_d_c_blocking_filter(self) -> Result:
+        r"""DCBlockingFilter: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\r?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("r", ["bool"])
 
     def manchester(self) -> Result:
         r"""Manchester.
@@ -291,10 +387,34 @@ class RadioSettings(MenuBase):
 
         Enables Manchester encoding/decoding. 0 = Disable. 1 = Enable.
 
+        Each call toggles the setting. ``set_manchester(on)`` sets it and ``get_manchester()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("s", [], [])
+
+    def set_manchester(self, on: bool) -> Result:
+        r"""Manchester: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\s 1`` / ``h\s\r\s 0``, then ``h\s\r\s?`` to confirm the value took (saved on the board like a toggle).
+
+        Enables Manchester encoding/decoding. 0 = Disable. 1 = Enable.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("s", on)
+
+    def get_manchester(self) -> Result:
+        r"""Manchester: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\s?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("s", ["bool"])
 
     def forword_error_correction(self) -> Result:
         r"""ForwordErrorCorrection.
@@ -303,10 +423,34 @@ class RadioSettings(MenuBase):
 
         Enable Forward Error Correction (FEC) with interleaving for packet payload (Only supported for fixed packet length mode. 0 = Disable. 1 = Enable.
 
+        Each call toggles the setting. ``set_forword_error_correction(on)`` sets it and ``get_forword_error_correction()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("t", [], [])
+
+    def set_forword_error_correction(self, on: bool) -> Result:
+        r"""ForwordErrorCorrection: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\t 1`` / ``h\s\r\t 0``, then ``h\s\r\t?`` to confirm the value took (saved on the board like a toggle).
+
+        Enable Forward Error Correction (FEC) with interleaving for packet payload (Only supported for fixed packet length mode. 0 = Disable. 1 = Enable.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("t", on)
+
+    def get_forword_error_correction(self) -> Result:
+        r"""ForwordErrorCorrection: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\t?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("t", ["bool"])
 
     def preamble_bytes(self, value: int) -> Result:
         r"""PreambleBytes.
@@ -345,7 +489,31 @@ class RadioSettings(MenuBase):
 
         When enabled, two status bytes will be appended to the payload of the packet. The status bytes contain RSSI and LQI values, as well as CRC OK.
 
+        Each call toggles the setting. ``set_append_status(on)`` sets it and ``get_append_status()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("w", [], [])
+
+    def set_append_status(self, on: bool) -> Result:
+        r"""AppendStatus: switch it on (True) or off (False).
+
+        Wire: ``h\s\r\w 1`` / ``h\s\r\w 0``, then ``h\s\r\w?`` to confirm the value took (saved on the board like a toggle).
+
+        When enabled, two status bytes will be appended to the payload of the packet. The status bytes contain RSSI and LQI values, as well as CRC OK.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("w", on)
+
+    def get_append_status(self) -> Result:
+        r"""AppendStatus: read whether it is on (no side effect).
+
+        Wire: ``h\s\r\w?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("w", ["bool"])

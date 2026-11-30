@@ -327,6 +327,15 @@ ow_status ow_io_canfd_enable_canfd_receive_queue(ow_device* dev, int32_t channel
 /* Receive CAN(FD). Pops the oldest received CAN(FD) frame from the on-device receive queue (frame=0 when empty)..  Wire: i\c\v */
 ow_status ow_io_canfd_receive_canfd(ow_device* dev, int32_t channel, bool* frame, int32_t* queued, int32_t* dropped, uint32_t* arb_id, int32_t* xtd_id, int32_t* can_fd, int32_t* timestamp_us, int32_t* dlc, uint8_t* data, size_t data_cap, size_t* data_len);
 
+/* Stream CAN(FD) List. Streams the per-filter latest-value list: one canList event per hardware-filter slot whose message changed, rate-limited, instead of every frame..  Wire: i\c\l */
+ow_status ow_io_canfd_stream_canfd_list(ow_device* dev, int32_t channel, int32_t mode, int32_t rate_ms);
+
+/* Request CAN(FD) List. Pushes the whole CAN(FD) list (every enabled filter slot) to the host again and returns how many canList events will follow..  Wire: i\c\a */
+ow_status ow_io_canfd_request_canfd_list(ow_device* dev, int32_t channel, int32_t* entries);
+
+/* Read CAN(FD) List Entry. Returns one slot of the CAN(FD) list: frames accepted by that hardware filter and the latest message it accepted (arms tracking on first use)..  Wire: i\c\g */
+ow_status ow_io_canfd_read_canfd_list_entry(ow_device* dev, int32_t channel, int32_t index, int32_t* count, uint32_t* arb_id, int32_t* xtd_id, int32_t* can_fd, int32_t* dlc, uint8_t* data, size_t data_cap, size_t* data_len);
+
 
 /* Events emitted by CANFD Functions: */
 /*   can0 (text) - arb_id=string, data_bytes=hexbytes - CAN RX frame on channel 0 (hex arb id, 'x' suffix = extended, then hex data) */
@@ -339,6 +348,10 @@ ow_status ow_io_canfd_receive_canfd(ow_device* dev, int32_t channel, bool* frame
 #define OW_EVENT_IO_CANFD_CAN_TX1 "canTx1"
 /*   canRxReport (binary) - time_stamp_ns=hexU64, gpio_bitfield=hexU32, can_id=hexU32, header_bits=hexU32, data_words=hexbytes - CAN RX frame report (binary API, MCP2518 memory-map layout) */
 #define OW_EVENT_IO_CANFD_CAN_RX_REPORT "canRxReport"
+/*   canList0 (text) - filter_index=decS32, count=decU32, arb_id=hexU32, xtd_id=decS32, can_fd=decS32, data=hexbytes - CAN list slot update on channel 0 (one event per hardware-filter slot whose message changed) */
+#define OW_EVENT_IO_CANFD_CAN_LIST0 "canList0"
+/*   canList1 (text) - filter_index=decS32, count=decU32, arb_id=hexU32, xtd_id=decS32, can_fd=decS32, data=hexbytes - CAN list slot update on channel 1 (one event per hardware-filter slot whose message changed) */
+#define OW_EVENT_IO_CANFD_CAN_LIST1 "canList1"
 /* Enable ISO-TP. Arms (1) or disarms (0) the ISO-TP transport on CAN channel 0: takes the PSRAM staging window, taps received frames and starts answering flow control for messages sent to rxId. Send Message and Send File arm it automatically..  Wire: i\c\t\e */
 ow_status ow_io_canfd_isotp_iso_tp_enable(ow_device* dev, bool enable);
 
@@ -532,6 +545,9 @@ ow_status ow_io_serial_leds_show_config(ow_device* dev);
 /* Set LEDs. Sets a run of LEDs on a strip to an RGB(W) value: strip 0-7, start index, repeat count, then red/green/blue/white 0-255 (white ignored on 3-byte strips).  Wire: i\l\v */
 ow_status ow_io_serial_leds_set_leds(ow_device* dev, int32_t strip, int32_t start, int32_t count, int32_t red, int32_t green, int32_t blue, int32_t white);
 
+/* Set Pixels. Sets a run of individually coloured LEDs in one command: strip 0-7, start index, then 3 hex bytes per LED (R G B), or 4 on an rgbw strip (R G B W). About 160 LEDs fit in one command..  Wire: i\l\p */
+ow_status ow_io_serial_leds_set_pixels(ow_device* dev, int32_t strip, int32_t start, const uint8_t* pixels, size_t pixels_len);
+
 /* Set Show. Runs a light show pattern on one strip (0-7) or all strips (-1).  Wire: i\l\w */
 ow_status ow_io_serial_leds_set_show(ow_device* dev, int32_t strip, ow_ow_led_light_show show);
 
@@ -589,7 +605,7 @@ ow_status ow_io_t1s_t1s_clear_counters(ow_device* dev);
 /* Register Read. Reads one 32-bit register from the LAN865x over the TC6 SPI protocol: MMS is the memory map selector (0..15), Address the 16-bit register address within it. Requires the PHY to be initialized and running.  Wire: i\r\g */
 ow_status ow_io_t1s_t1s_register_read(ow_device* dev, int32_t mms, uint32_t address, uint32_t* value);
 
-/* Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. Always off after a reboot.  Wire: i\r\b */
+/* Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. One bridge at a time: turning this on turns the 10BaseT1L menu's Bridge off. Always off after a reboot.  Wire: i\r\b */
 ow_status ow_io_t1s_bridge(ow_device* dev);
 
 /* Start Periodic. Starts the test-frame generator sending one frame every Period us (see setting u). Frames use the current Frame Size/Type/CRC settings and the destination MAC from command m. Refused while Loopback is on or on a build without the NCM stack.  Wire: i\r\t\p */
@@ -610,7 +626,7 @@ ow_status ow_io_t1s_eth_test_eth_test_send_count(ow_device* dev, int32_t count);
 /* Stop. Stops the test-frame generator. Counters are kept (use Clear Stats to zero them); the responder and loopback settings are unaffected.  Wire: i\r\t\x */
 ow_status ow_io_t1s_eth_test_eth_test_stop(ow_device* dev);
 
-/* Show Stats. Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter).  Wire: i\r\t\s */
+/* Show Stats. Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod, then the T1S mirror t1sTx t1sTxDrop t1sRx t1sRxDrop bridgeActive t1sLinkUp, then port (usb, t1s or t1l: the wire the generator and counters run on) and the T1L mirror t1lTx t1lTxDrop t1lRx t1lRxDrop bridgeT1L t1lLinkUp. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter). Keys are only ever appended.  Wire: i\r\t\s */
 ow_status ow_io_t1s_eth_test_eth_test_show_stats(ow_device* dev, char* stats, size_t stats_cap);
 
 /* Clear Stats. Zeros every TX/RX/echo counter and restarts sequence-gap tracking. The generator, responder and link state are unaffected.  Wire: i\r\t\c */
@@ -645,6 +661,9 @@ ow_status ow_io_t1s_eth_test_loopback(ow_device* dev);
 
 /* Frame Type. Carrier for generated test frames: raw = ethertype 0x88B5 (needs npcap/scapy on the host), udp = IPv4 broadcast 10.55.0.255 port 5555 (a plain host socket receives it).  Wire: i\r\t\t */
 ow_status ow_io_t1s_eth_test_frame_type(ow_device* dev, int32_t value);
+
+/* Port. Wire the test engine runs on: usb = the USB network adapter (default; with a bridge on the generator sends onto the bridged wire), t1s = the 10BASE-T1S port, t1l = the 10BASE-T1L port. On t1s/t1l the generator transmits from that port's MAC and IP address (udp frames broadcast to its subnet), received FWET test frames and the loopback come from that port, and that port's TCP/IP interface answers ping and UDP echo. A full transmit queue on t1s/t1l is waited out rather than counted in TXfail. The generator stops when the port changes and refuses to start while the port's link is down.  Wire: i\r\t\w */
+ow_status ow_io_t1s_eth_test_port(ow_device* dev, int32_t value);
 
 /* PLCAEnabled. When on, the PHY runs PLCA (collision-free round-robin transmit opportunities; the node with Local ID 0 coordinates the cycle). When off, the PHY falls back to CSMA/CD. Applied live to a running PHY.  Wire: i\r\p\a */
 ow_status ow_io_t1s_plca_p_lca_enabled(ow_device* dev);
@@ -694,10 +713,10 @@ ow_status ow_io_t1s_tc10_wake_on_wakein(ow_device* dev);
 /* Sleep Inhibit Delay. Delay before the PHY releases its INH output after entering sleep: 0 = 0 ms, 1 = 50 ms, 2 = 100 ms, 3 = 200 ms. On Orca INH powers the PHY's SPI/IRQ path, so this is how long the link stays reachable after Enter Sleep. Applied at the next Enter Sleep.  Wire: i\r\w\y */
 ow_status ow_io_t1s_tc10_sleep_inhibit_delay(ow_device* dev, int32_t value);
 
-/* Status. Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only.  Wire: i\w\s */
+/* Status. Prints one line of key=value TCP/IP stack status: lwip host up ncm_link ncm_mode ncm_ip ncm_mask ncm_gw ncm_mac ncm_dhcp t1s_link t1s_ip t1s_mask t1s_mac ncm_rx ncm_tx ncm_rxdrop ncm_txdrop t1s_rx t1s_tx t1s_rxdrop t1s_txdrop rx_nomem tcp_pcbs udp_pcbs tcp_echo udp_echo http mem_used mem_max pbuf_used pbuf_max bridge tcp_echo_bytes udp_sink echo_on http_on t1s_rxfilt t1l_link t1l_ip t1l_mask t1l_mac t1l_rx t1l_tx t1l_rxdrop t1l_txdrop t1l_rxfilt t1l_bridge. bridge is the NCM<->T1S bridge, t1l_bridge the NCM<->T1L one. New keys are only ever APPENDED (host parsers key on names, never positions). lwip=0 means the stack is not compiled in; ncm_mode is static or dhcp, ncm_dhcp is off/init/discover/request/bound/renew/rebind/backoff/autoip/autoip-probe. Wire-parseable, append-only.  Wire: i\w\s */
 ow_status ow_io_net_net_status(ow_device* dev, char* status, size_t status_cap);
 
-/* Link Status. Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (which takes lwIP off both wires) is on.  Wire: i\w\l */
+/* Link Status. Reports the USB network adapter (NCM) link as lwIP sees it, the addressing mode, the current IP, the DHCP hostname and whether the NCM<->T1S bridge (bridge=) or the NCM<->T1L bridge (t1l_bridge=) is on -- either takes lwIP off the USB adapter and the bridged wire.  Wire: i\w\l */
 ow_status ow_io_net_net_link_status(ow_device* dev, char* info, size_t info_cap);
 
 /* DHCP Renew. Asks the DHCP client on the USB network adapter to renew its lease now. Fails when NCM Mode is static or DHCP is not running.  Wire: i\w\r */
@@ -736,6 +755,149 @@ ow_status ow_io_net_echo_servers(ow_device* dev);
 /* HTTP Server. When on (default), the device serves an HTML status page on port 80 (GET /) and the plain-text Status line (GET /status).  Wire: i\w\t */
 ow_status ow_io_net_h_ttp_server(ow_device* dev);
 
+/* T1L IP. Static IPv4 address of the 10BASE-T1L port's own lwIP netif (dotted decimal, default 10.58.0.2 on a FreeWili 2, 10.58.0.3 on a WILi Industrial; static only, no gateway, never the default route).  Wire: i\w\o */
+ow_status ow_io_net_t1lip(ow_device* dev, const char* value);
+
+/* T1L Netmask. Static netmask of the 10BASE-T1L port's own netif (dotted decimal, default 255.255.255.0).  Wire: i\w\n */
+ow_status ow_io_net_t1l_netmask(ow_device* dev, const char* value);
+
+/* Status. Prints one line of key=value T1L engine status: state link sqi mse phyid prot t1lTx t1lTxDrop t1lRx t1lRxDrop spiErr faults lastErr rxCrc rxDropFull, then diagnostic keys, then bridge (1 while the NCM<->T1L bridge forwards). sqi is 0..7 (7 best, -1 without link); phyid reads 0283BC91 on a live ADIN1110; prot is the CONFIG0.PROTE strap; rxCrc/rxDropFull are the chip's own MAC counters. Wire-parseable, append-only.  Wire: i\t\s */
+ow_status ow_io_t1l_t1l_status(ow_device* dev, char* status, size_t status_cap);
+
+/* Link Status. Reports the T1L link (up while running with the PHY linked), the engine state name, the signal quality index (0..7, -1 without link) and whether the NCM<->T1L bridge is on.  Wire: i\t\k */
+ow_status ow_io_t1l_t1l_link_status(ow_device* dev, char* info, size_t info_cap);
+
+/* Reinit PHY. Requests a full reinit: reset pulse, identity check and configuration with the current 2.4 V and Role settings. Also clears the fault retry budget. Needs Enable on; bring-up still waits for the IO-header rail (zone 6).  Wire: i\t\i */
+ow_status ow_io_t1l_t1l_reinit(ow_device* dev);
+
+/* Clear Counters. Zeros the T1L TX/RX/drop/error counters. The engine state, link and the chip's own MAC counters are unaffected.  Wire: i\t\c */
+ow_status ow_io_t1l_t1l_clear_counters(ow_device* dev);
+
+/* Register Read. Reads one 32-bit ADIN1110 register over the OPEN Alliance SPI protocol: MMS 0 is control/status (PHYID at 1, CONFIG0 at 4, STATUS0 at 8), MMS 1 the MAC (statistics counters at A0..AD). Requires the part to be configured or running.  Wire: i\t\g */
+ow_status ow_io_t1l_t1l_register_read(ow_device* dev, uint8_t mms, uint32_t address, uint32_t* value);
+
+/* PHY Read. Reads one 16-bit PHY register through the ADIN1110's clause-45 MDIO bridge: device 1 PMA/PMD, 3 PCS, 7 autonegotiation, 1E vendor. Requires the part to be configured or running.  Wire: i\t\r */
+ow_status ow_io_t1l_t1l_phy_read(ow_device* dev, uint8_t device, uint32_t register_, uint32_t* value);
+
+/* PHY Write. Writes one 16-bit PHY register through the clause-45 MDIO bridge and reads it back. A development escape hatch: it can drop the link; Reinit returns to the configured state.  Wire: i\t\w */
+ow_status ow_io_t1l_t1l_phy_write(ow_device* dev, uint8_t device, uint32_t register_, uint32_t value, uint32_t* readback);
+
+/* Loopback Test. Puts the PHY in PMA local loopback, sends recognizable test frames (sizes cycling 60..1514) through the normal SPI data path and checks each comes back byte for byte, then reinitializes. Needs no cable, and the pair must be quiet: a running link partner keeps the loopback from training (disable or unplug it first). Drops any live link for about a second.  Wire: i\t\l */
+ow_status ow_io_t1l_t1l_loopback_test(ow_device* dev, int32_t frames, char* result, size_t result_cap);
+
+/* Send Test Frames. Sends broadcast test frames (EtherType 0x88B5, payload 'FreeWili T1L test' + sequence number + a byte pattern up to Size) onto the T1L wire, paced by the engine's TX credits; the link partner's t1lRx counter shows them.  Wire: i\t\x */
+ow_status ow_io_t1l_t1l_send_test_frames(ow_device* dev, int32_t count, int32_t size, char* result, size_t result_cap);
+
+/* Enable. When on, the T1L engine brings the ADIN1110 up whenever the IO-header rail is powered and keeps it serviced; when off, the part is held in reset and the header pins are released. On a FreeWili 2 with no Orca fitted the engine gives up quietly after its retries.  Wire: i\t\e */
+ow_status ow_io_t1l_enable(ow_device* dev);
+
+/* High Amplitude. When on, autonegotiation advertises and requests the 2.4 Vpp transmit level (longer reach; used only if the link partner is 2.4 V capable too). Off runs the standard 1.0 Vpp level. Applied by a reinit.  Wire: i\t\v */
+ow_status ow_io_t1l_high_amplitude(ow_device* dev);
+
+/* Role. Leader/follower preference advertised in autonegotiation: auto keeps the PHY's default, leader or follower states a preference (a link still forms when both ends prefer the same role). Applied by a reinit.  Wire: i\t\m */
+ow_status ow_io_t1l_role(ow_device* dev, int32_t value);
+
+/* Bridge. When on, host USB network adapter (NCM) frames forward to the T1L wire and T1L frames forward to the host (the board's own TCP/IP on the USB adapter and on T1L steps aside), and the host adapter's link mirrors the T1L link. One bridge at a time: turning this on turns the 10BaseT1S menu's Bridge off. Needs Enable on. Always off after a reboot.  Wire: i\t\b */
+ow_status ow_io_t1l_bridge(ow_device* dev);
+
+/* Status. Prints one line of key=value J1708 engine status: state rxMsg rxErrCsum rxErrFrame rxBytes txMsg txCollision txRetryFail txAborted busIdleUs, then rxEcho rxOverflow txQueued txLate perSent perSkip pinFix why, then bias. state is off, wait (enabled, the board cannot carry J1708 yet; why= says what is missing) or run. bias is DB15 pin 13 (Bias 5V Pin 13, b): on, off, wait:<reason> or off:<reason>. Wire-parseable, append-only.  Wire: i\v\s */
+ow_status ow_io_j1708_show_status(ow_device* dev, char* status, size_t status_cap);
+
+/* Send Message. Sends one J1708 message and waits (up to 2 s) until it is on the wire: waits for 10 + 2 x priority bit times of bus idle, transmits while reading every bit back, and retries after a lost arbitration (8 tries). Prints the result (sent, lost, fault, timeout, off, full), the attempts used and the checksum it appended.  Wire: i\v\w */
+ow_status ow_io_j1708_send_message(ow_device* dev, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* tries, uint8_t* checksum);
+
+/* Queue Message. Queues one J1708 message and returns at once (queued, full or off, plus its sequence number); the engine sends it when the bus allows, exactly like Send. Up to 8 messages wait in the queue, sent in order.  Wire: i\v\k */
+ow_status ow_io_j1708_queue_message(ow_device* dev, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* seq);
+
+/* Send With Gap. Receiver test aid: queues a message with an idle gap of the given number of bit times after one byte. J1708 allows at most 2 bit times between the bytes of a message: a 3..9 bit gap must be counted as a framing error (rxErrFrame) by every receiver, and 10 or more splits it into two messages.  Wire: i\v\g */
+ow_status ow_io_j1708_send_with_gap(ow_device* dev, int32_t gap_bits, int32_t after_byte, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap, int32_t* seq);
+
+/* Receive Events. Turns the received-message console events on or off: [*j1708 <ts> <seq> <arrival_us> <mid> <hex bytes...> <csumOk>]. Mode 1 reports messages from other nodes, mode 2 also this board's own as its receiver heard them.  Wire: i\v\r */
+ow_status ow_io_j1708_receive_events(ow_device* dev, int32_t mode);
+
+/* Clear Counters. Zeros every J1708 counter in Status (s). The engine, the queue and the periodic slots are unaffected.  Wire: i\v\c */
+ow_status ow_io_j1708_clear_counters(ow_device* dev);
+
+/* Periodic Set. Sets one of 8 periodic transmit slots and enables it: the message (checksum added) is queued every period. The slots are not saved and are off at boot.  Wire: i\v\p */
+ow_status ow_io_j1708_periodic_set(ow_device* dev, int32_t slot, int32_t period_ms, int32_t priority, uint8_t mid, const uint8_t* data_bytes, size_t data_bytes_len);
+
+/* Periodic Enable. Turns a periodic slot (or, with slot 0, every slot that has been set) on or off without changing its message.  Wire: i\v\o */
+ow_status ow_io_j1708_periodic_enable(ow_device* dev, int32_t slot, bool enable);
+
+/* Periodic List. Lists the periodic slots that have been set, one token each: slot:on|off:periodMs:priority:hex bytes (MID, data, checksum):sent, or none.  Wire: i\v\l */
+ow_status ow_io_j1708_periodic_list(ow_device* dev, char* slots, size_t slots_cap);
+
+/* Enable. When on, the J1708 engine takes UART1 and GPIO8..11 and runs the bus through the RS-485 transceiver (termination off, bias from the bus): 9600 baud, dominant-only drive, bit-level arbitration. The UART menu, UART from scripts and serial-LED strips on those pins wait until it is off again. A FreeWili 2 needs the Orca fitted and the header IO voltage at 3.3 V; until then the engine waits and retries.  Wire: i\v\e */
+ow_status ow_io_j1708_enable(ow_device* dev);
+
+/* Bias 5V Pin 13. When on, DB15 pin 13 sources 5 V while J1708 runs: the supply for the bus bias resistors (4.7 kOhm from pin 13 to pin 4 = A, 4.7 kOhm from pin 12 = B to pin 8 = GND). Off (the default), and whenever J1708 is off or waiting, pin 13 is high impedance; it is never driven low, so several boards' pin 13 can share one wire and only the board(s) with this on supply it. Status (s) reports bias=on, off or wait:<reason>.  Wire: i\v\b */
+ow_status ow_io_j1708_bias5v_pin13(ow_device* dev);
+
+
+/* Events emitted by SAE J1708: */
+/*   j1708 (text) - arrival_us=decU64, mid=hex8, data_bytes=hexbytes - A received J1708 message (Receive Events r on): arrival time in microseconds since boot (when the MID byte completed), the MID, then the rest of the message as received with the checksum last; the frame's final 0/1 says whether the checksum is valid */
+#define OW_EVENT_IO_J1708_J1708 "j1708"
+/* Status. Prints one line of key=value Modbus engine status: state role addr baud fmt rxFrames rxCrcErr rxFrameErr txFrames slaveReq slaveRsp slaveExc mstReq mstOk mstTimeout mstExc mstBad echoBad echoMissing evDrop pinFix why bias term, then rxBytes rxOverrun slaveBcast mstBcast lateDrop mstQueued t15Us t35Us mstTurnUs mstTurnMaxUs slvTurnUs slvTurnMaxUs events. state is off, wait (enabled, the board cannot carry the bus yet; why= says what is missing) or run. Wire-parseable, append-only.  Wire: i\x\s */
+ow_status ow_io_modbus_show_status(ow_device* dev, char* status, size_t status_cap);
+
+/* Read. Master: reads coils (FC01), discrete inputs (FC02), holding registers (FC03) or input registers (FC04) from a slave and waits for the reply. Prints the result, the exception code (00 unless result is exception), the turnaround in microseconds, the value count and the values (0/1 for bits, decimal for registers).  Wire: i\x\r */
+ow_status ow_io_modbus_read_values(ow_device* dev, int32_t unit, const char* table, int32_t addr, int32_t count, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, int32_t* count_out, char* values, size_t values_cap);
+
+/* Write. Master: writes coils or holding registers and waits for the reply: one value uses FC05 / FC06, several FC0F / FC10. Values are 0/1 for coils, 0..65535 (or 0x hex, or -32768..-1) for registers. Unit 0 broadcasts: every slave applies it and none answers (result broadcast).  Wire: i\x\w */
+ow_status ow_io_modbus_write_values(ow_device* dev, int32_t unit, const char* table, int32_t addr, const char* values, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us);
+
+/* Raw. Master: sends any function code with any data (CRC added) and prints the reply PDU (function code + data, no unit or CRC). Only the unit, the function code and an exception are checked -- for functions this firmware does not build, and for illegal requests on purpose.  Wire: i\x\x */
+ow_status ow_io_modbus_raw_request(ow_device* dev, int32_t unit, uint8_t fc, const uint8_t* data, size_t data_len, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, uint8_t* reply_bytes, size_t reply_bytes_cap, size_t* reply_bytes_len);
+
+/* Send With Gap. Receiver test aid: sends a raw request with the line held idle for gapUs microseconds after one byte, and/or with its CRC corrupted. A gap over t1.5 (see t15Us in Status) must make every receiver drop the frame (rxFrameErr), over t3.5 split it in two (rxCrcErr); a bad CRC must be ignored (rxCrcErr) -- the slave stays silent and this command reports timeout.  Wire: i\x\g */
+ow_status ow_io_modbus_send_with_gap(ow_device* dev, int32_t gap_us, int32_t after_byte, bool bad_crc, int32_t unit, uint8_t fc, const uint8_t* data, size_t data_len, char* result, size_t result_cap, uint8_t* exception, int32_t* turn_us, uint8_t* reply_bytes, size_t reply_bytes_cap, size_t* reply_bytes_len);
+
+/* Events. Turns the Modbus console events on or off: [*modbus <ts> <seq> <src> <kind> <a> <b> <hex bytes...> <final>]. Mode 1 reports frames from other nodes (rx) and writes this slave applied (wr), mode 2 also this board's own frames (tx).  Wire: i\x\v */
+ow_status ow_io_modbus_receive_events(ow_device* dev, int32_t mode);
+
+/* Clear Counters. Zeros every Modbus counter and turnaround in Status (s). The engine, the queue and the slave table are unaffected.  Wire: i\x\c */
+ow_status ow_io_modbus_clear_counters(ow_device* dev);
+
+/* Table Get. Reads this board's own slave table (what a master reads from it): coils 0..127, discrete inputs 0..63, holding registers 0..127, input registers 0..63. Prints the count and the values (0/1 for bits, decimal for registers).  Wire: i\x\t */
+ow_status ow_io_modbus_table_get(ow_device* dev, const char* table, int32_t addr, int32_t count, int32_t* count_out, char* values, size_t values_cap);
+
+/* Table Put. Writes this board's own slave table, including the read-only tables a master cannot write (discrete inputs, input registers): values 0/1 for bits, 0..65535 (or 0x hex, or -32768..-1) for registers.  Wire: i\x\u */
+ow_status ow_io_modbus_table_put(ow_device* dev, const char* table, int32_t addr, const char* values);
+
+/* Enable. When on, the Modbus RTU engine takes UART1 and GPIO8..11 and runs the bus through the RS-485 transceiver in the chosen Role. Turning it on turns SAE J1708 (i\v) off, and turning J1708 on turns Modbus off: they share the port. The UART menu, UART from scripts and serial-LED strips on those pins wait until it is off again. A FreeWili 2 needs the Orca fitted and the header IO voltage at 3.3 V; until then the engine waits and retries.  Wire: i\x\e */
+ow_status ow_io_modbus_enable(ow_device* dev);
+
+/* Role. master sends requests (Read, Write, Raw); slave answers requests for its Address from its table and applies broadcast writes; monitor only listens (never drives the bus) and reports every frame as events.  Wire: i\x\o */
+ow_status ow_io_modbus_role(ow_device* dev, int32_t value);
+
+/* Address. This board's slave address (unit id) 1..247 in the slave role. Defaults: FreeWili 2 = 2, WILi Industrial badge = 3.  Wire: i\x\a */
+ow_status ow_io_modbus_address(ow_device* dev, int32_t value);
+
+/* Baud. Bus speed in bits per second, 1200..115200 (default 19200, the Modbus default).  Wire: i\x\f */
+ow_status ow_io_modbus_baud(ow_device* dev, int32_t value);
+
+/* Parity. Parity bit: none, even (default, the Modbus default) or odd.  Wire: i\x\p */
+ow_status ow_io_modbus_parity(ow_device* dev, int32_t value);
+
+/* Stop Bits. Stop bits, 1 (default) or 2.  Wire: i\x\n */
+ow_status ow_io_modbus_stop_bits(ow_device* dev, int32_t value);
+
+/* Response Timeout. Master: how long a slave has to START its reply after the request ended, 10..10000 ms (default 500).  Wire: i\x\m */
+ow_status ow_io_modbus_response_timeout(ow_device* dev, int32_t value);
+
+/* Termination. When on, the 120 ohm bus termination across A/B is switched in while Modbus runs (the badge's photorelay, the Orca's relay). Off by default.  Wire: i\x\l */
+ow_status ow_io_modbus_termination(ow_device* dev);
+
+/* Bias 5V Pin 13. When on, DB15 pin 13 sources 5 V while Modbus runs: the supply for bus bias resistors (4.7 kOhm from pin 13 to pin 4 = A, 4.7 kOhm from pin 12 = B to pin 8 = GND). Off (the default), and whenever Modbus is off or waiting, pin 13 is high impedance and never driven low.  Wire: i\x\b */
+ow_status ow_io_modbus_bias5v_pin13(ow_device* dev);
+
+/* Modbus TCP. Modbus TCP server / gateway on port 502, bound on every network interface (USB network, T1S, T1L), up to 2 clients. Units 255, 0 and this board's Address are answered from its slave table; other units are forwarded to the RS-485 bus when Modbus runs as master. Off by default.  Wire: i\x\i */
+ow_status ow_io_modbus_modbus_tcp(ow_device* dev);
+
+
+/* Events emitted by Modbus RTU: */
+/*   modbus (text) - src=string, kind=string, start_us_or_addr=decU64, end_us_or_count=decU64, data_bytes=hexbytes - A Modbus frame or slave write (Events v on). src rx = a frame from another node, tx = this board's own frame as its receiver heard it (mode 2), wr = a write this slave applied. rx/tx: kind req, rsp, exc or err, then the start and end time on the wire in microseconds since boot and the whole frame incl. CRC; the final 0/1 is 1 when the CRC is valid and the framing clean. wr: kind c (coils) or h (holding registers), then the start address and the count and the values now in the table; the final value is 1 when the write was addressed to this unit, 0 for a broadcast */
+#define OW_EVENT_IO_MODBUS_MODBUS "modbus"
 /* Set Board LED. Sets a led to a specific color.  Wire: g\s */
 ow_status ow_gui_set_led_color(ow_device* dev, int32_t ledindex, int32_t red, int32_t green, int32_t blue, int32_t duration, ow_ow_led_manager_led_mode mode);
 
@@ -763,7 +925,7 @@ ow_status ow_gui_screenshot(ow_device* dev, const char* filename, ow_ow_screensh
 /* Simulate Keypress. Injects a button action into the DISPLAY GUI..  Wire: g\k */
 ow_status ow_gui_simulate_keypress(ow_device* dev, ow_ow_gui_button button, ow_ow_button_press_type presstype);
 
-/* Reinit LCD Panel. Tells DISPLAY to re-initialize its ST7796 LCD panel without rebooting. Arg: mode 0-2..  Wire: g\r */
+/* Reinit LCD Panel. Tells DISPLAY to recover its ST7796 LCD panel without rebooting. Arg: mode 0-2 (2 = hardware reset + full re-init)..  Wire: g\r */
 ow_status ow_gui_reinit_lcd_panel(ow_device* dev, int32_t mode);
 
 
@@ -1518,10 +1680,46 @@ ow_status ow_hardware_power_management_set_cm0_run_line(ow_device* dev, ow_reset
 /* Get Control Lines. Reads back the pin levels of the three control lines, WIO_RST, CM0_RUNPG and MAIN_PWR_RST..  Wire: h\p\n */
 ow_status ow_hardware_power_management_get_control_lines(ow_device* dev, bool* wio_released, bool* cm0_released, bool* main_rst_high);
 
+/* Set USB Host Port Power. Switches power to one USB-A host port (1-3) on or off. Sets the commanded state; there is no VBUS sense. A display CPU reboot turns all three ports back on..  Wire: h\p\u */
+ow_status ow_hardware_power_management_set_usb_host_port_power(ow_device* dev, int32_t port, bool on);
+
+/* Get USB Host Port Power. Reads the commanded power state of USB-A host ports 1-3 (1 = on). There is no VBUS sense; this is what was last set..  Wire: h\p\p */
+ow_status ow_hardware_power_management_get_usb_host_port_power(ow_device* dev, bool* p1, bool* p2, bool* p3);
+
+/* Power Cycle Reboot. Switches every power zone except zone 1 off for the given seconds (1-30, default 2), restores them, then cold-restarts the main and display CPUs. Ok is sent before USB drops..  Wire: h\p\r */
+ow_status ow_hardware_power_management_power_cycle_reboot(ow_device* dev, int32_t seconds);
+
 
 /* Events emitted by Power Management: */
 /*   power (text) - soc=decS32, current_ma=decS32, remain_mah=decS32, full_mah=decS32, vbus_mv=decS32, vsys_mv=decS32, vbat_mv=decS32, ichg_ma=decS32, chg_stat=decS32, vbus_stat=decS32, fault=decS32, zone_mask=decU32, tier_main=decS32, tier_display=decS32, backlight=decS32, idle_ms=decS32, valid=bool - Power Telemetry */
 #define OW_EVENT_HARDWARE_POWER_MANAGEMENT_POWER "power"
+/* Load Design. Load a custom FPGA design from a .fwfpga container: directions are set from the container header before programming, the design's ID block must match it, then the outputs are armed.  Wire: h\f\l */
+ow_status ow_hardware_fpga_load_design(ow_device* dev, const char* path, int32_t* id, int32_t* version, bool* cdone, int32_t* loadms);
+
+/* Restore Stock. Disarm any custom design and reload the gateware bundled in this firmware, then re-apply the stock IO-direction settings.  Wire: h\f\t */
+ow_status ow_hardware_fpga_restore_stock(ow_device* dev);
+
+/* Status. Report which gateware is loaded (stock|file|nvcm|none), whether a custom design is armed, live CDONE, design id/version/capabilities, FPGA clock, the packed IO profile, design name, last load time and the last error token.  Wire: h\f\s */
+ow_status ow_hardware_fpga_status(ow_device* dev, char* source, size_t source_cap, bool* armed, bool* cdone, int32_t* id, int32_t* version, uint32_t* caps, int32_t* clockhz, uint32_t* profile, char* name, size_t name_cap, int32_t* loadms, char* error, size_t error_cap, char* contention, size_t contention_cap);
+
+/* Read Register. Read count bytes from the FPGA register bus starting at addr, inside an IO_CONFIG_EN window.  Wire: h\f\r */
+ow_status ow_hardware_fpga_read_register(ow_device* dev, uint8_t addr, int32_t count, uint8_t* data, size_t data_cap, size_t* data_len);
+
+/* Write Register. Write bytes to the FPGA register bus starting at addr, inside an IO_CONFIG_EN window.  Wire: h\f\w */
+ow_status ow_hardware_fpga_write_register(ow_device* dev, uint8_t addr, const uint8_t* data, size_t data_len);
+
+/* Stream Read. Burst-read count bytes from the fw2_shell stream FIFO (register 0x61, hold-address) and return them as hex.  Wire: h\f\x */
+ow_status ow_hardware_fpga_stream_read(ow_device* dev, int32_t count, uint8_t* data, size_t data_cap, size_t* data_len);
+
+/* Capture Stream To File. Pull count bytes from the armed design's stream FIFO in 256-byte hold-address bursts and write them to a file on the SD card; fetch it with the file-system send-to-PC command.  Wire: h\f\c */
+ow_status ow_hardware_fpga_capture_to_file(ow_device* dev, int32_t count, const char* path, int32_t* bytes, int32_t* ms);
+
+/* PIO Link Capture. T2 parallel link: PIO1 samples GPIO8-15 on every rising edge of GPIO26 (the armed design drives both over the inner nets), DMA into PSRAM, then write the bytes to a file on the SD card.  Wire: h\f\p */
+ow_status ow_hardware_fpga_pio_link_capture(ow_device* dev, int32_t count, const char* path, int32_t* bytes, int32_t* ms);
+
+/* Link Stream. RP2350-clocked PIO link with lossless back-pressure: capture a continuous FPGA->RP2350 stream to a file, or send a counter pattern RP2350->FPGA, depending on the armed design's profile.  Wire: h\f\k */
+ow_status ow_hardware_fpga_link_stream(ow_device* dev, int32_t count, const char* path, int32_t div, int32_t* bytes, int32_t* ms);
+
 /* List Display Apps. Lists the firmware images available in the SD card /apps/ directory..  Wire: h\v\l */
 ow_status ow_hardware_display_functions_list_display_apps(ow_device* dev);
 
@@ -1667,6 +1865,18 @@ ow_status ow_wireless_esp32_flasher_flash_from_folder(ow_device* dev, const char
 /* Flash Status. Reports ESP32 flashing state and progress percentage.  Wire: w\a\s */
 ow_status ow_wireless_esp32_flasher_flash_status(ow_device* dev, bool* flashing, int32_t* progress, int32_t* partition_index, int32_t* partition_count);
 
+/* Start App ESP32 Half. Starts the ESP32 half carried inside a two-processor app UF2.  Wire: w\a\u */
+ow_status ow_wireless_esp32_flasher_start_app_esp32(ow_device* dev, const char* path);
+
+/* Return ESP32 To Stock. Restarts the ESP32 into its stock firmware.  Wire: w\a\l */
+ow_status ow_wireless_esp32_flasher_return_to_stock(ow_device* dev);
+
+/* Refresh App Slots. Asks the ESP32 which app slots it has and what they hold.  Wire: w\a\x */
+ow_status ow_wireless_esp32_flasher_refresh_app_slots(ow_device* dev);
+
+/* App Slot Status. Reports the app-slot sequence state and what the ESP32 last said about its slots.  Wire: w\a\v */
+ow_status ow_wireless_esp32_flasher_app_slot_status(ow_device* dev, bool* busy, int32_t* state, int32_t* running_slot, int32_t* boot_slot, int32_t* launched_slot, int32_t* slot_a_flags, int32_t* slot_a_size, int32_t* slot_b_flags, int32_t* slot_b_size);
+
 /* Enable Wifi Events. Toggle Wifi Event Streaming.  Wire: w\w\r */
 ow_status ow_wireless_wifi_toggle_events(ow_device* dev);
 
@@ -1674,7 +1884,7 @@ ow_status ow_wireless_wifi_toggle_events(ow_device* dev);
 ow_status ow_wireless_wifi_on_start_access_point(ow_device* dev, const char* ssid, const char* password, int32_t authmode, bool hidessid);
 
 /* Stop Access Point. Turns off Access Point.  Wire: w\w\t */
-ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev);
+ow_status ow_wireless_wifi_on_stop_access_point(ow_device* dev);
 
 /* Get Stations connected to AP. Turns off Access Point.  Wire: w\w\g */
 ow_status ow_wireless_wifi_get_connected_devices(ow_device* dev);
@@ -1683,7 +1893,7 @@ ow_status ow_wireless_wifi_get_connected_devices(ow_device* dev);
 ow_status ow_wireless_wifi_on_connect_to_station(ow_device* dev, const char* ssid, const char* password);
 
 /* Disconnect From Wifi Access Point. Disconnect from Wifi Stations.  Wire: w\w\f */
-ow_status ow_wireless_wifi_on_discconect_from_station_2(ow_device* dev);
+ow_status ow_wireless_wifi_on_discconect_from_station(ow_device* dev);
 
 /* Scan for Access Points. Scans for available WIFI networks.  Wire: w\w\s */
 ow_status ow_wireless_wifi_on_scan_for_access_points(ow_device* dev);
@@ -1908,8 +2118,8 @@ ow_status ow_wireless_radio_monitor(ow_device* dev, int32_t on);
 /* Enable Reader. Start or stop the 125 kHz carrier and tag reader.  Wire: w\p\r */
 ow_status ow_wireless_rfid_enable_reader(ow_device* dev, int32_t enable);
 
-/* Get Status. Reader state, carrier frequency and live envelope.  Wire: w\p\g */
-ow_status ow_wireless_rfid_get_status(ow_device* dev, int32_t* state, uint8_t* flags, int32_t* carrier_hz, int32_t* env_min, int32_t* env_max, int32_t* threshold, int32_t* frames, int32_t* tags);
+/* Get Status. What the reader is doing, the card on the pad (or the one that left), and the measured field.  Wire: w\p\g */
+ow_status ow_wireless_rfid_get_status(ow_device* dev, int32_t* reader, int32_t* card, int32_t* format, int32_t* fc_cn, int32_t* facility, int32_t* card_number, int32_t* field_hz, uint8_t* id, size_t id_cap, size_t* id_len);
 
 /* Read Tag. Block until one tag is decoded or the timeout expires.  Wire: w\p\t */
 ow_status ow_wireless_rfid_read_tag(ow_device* dev, int32_t timeout_ms, int32_t* format, int32_t* modulation, uint8_t* id, size_t id_cap, size_t* id_len);
@@ -1917,30 +2127,45 @@ ow_status ow_wireless_rfid_read_tag(ow_device* dev, int32_t timeout_ms, int32_t*
 /* Stream Tags. Push each decoded tag to the host as an event.  Wire: w\p\s */
 ow_status ow_wireless_rfid_stream_tags(ow_device* dev, int32_t enable);
 
-/* Clear Stats. Zero the frame and tag counters.  Wire: w\p\c */
+/* Clear Stats. Cycle the field and zero the frame and tag counters.  Wire: w\p\c */
 ow_status ow_wireless_rfid_clear_stats(ow_device* dev);
 
-/* Tune Constant. Set a demodulator constant live, without reflashing.  Wire: w\p\u */
-ow_status ow_wireless_rfid_tune(ow_device* dev, int32_t param, int32_t value, int32_t* param_out, int32_t* value_out);
+/* Saved Credentials. Save, list, load, slot or compare a credential on the SD card.  Wire: w\p\y */
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option);
 
-/* Raw Bits. Raw bits of the last assembled frame.  Wire: w\p\b */
-ow_status ow_wireless_rfid_raw_bits(ow_device* dev, int32_t* modulation, int32_t* length, uint8_t* bits, size_t bits_cap, size_t* bits_len);
+/* Wave Scope. Dump the RFID wave (FSK tone, PSK phase, ASK envelope) and save the frame to SD as CSV.  Wire: w\p\e */
+ow_status ow_wireless_rfid_wave_scope(ow_device* dev, const char* verb, const char* arg1, const char* arg2);
 
-/* Write Tag. Write one 32-bit block to a T5577/T5557 tag.  Wire: w\p\w */
-ow_status ow_wireless_rfid_write_tag(ow_device* dev, int32_t block, uint32_t value, int32_t* result, int32_t* block_out);
+/* Write Tag. Write a T5577/T5557: one 32-bit block (read back), or a credential/EM4100/config via w <mode>.  Wire: w\p\w */
+ow_status ow_wireless_rfid_write_tag(ow_device* dev, const char* verb, const char* arg1, const char* arg2, const char* arg3, int32_t* mode, int32_t* format, int32_t* block, int32_t* blocks, int32_t* needed, uint32_t* wrote, uint32_t* read, uint32_t* word0, uint32_t* word1, uint32_t* word2, uint32_t* word3, int32_t* result, int32_t* status, int32_t* reason, char* id, size_t id_cap);
 
-/* Carrier Info. Measured carrier and PSK front-end telemetry.  Wire: w\p\i */
-ow_status ow_wireless_rfid_carrier_info(ow_device* dev, int32_t* carrier_hz, bool* psk_active, int32_t* psk_events, int32_t* poll_count, int32_t* clk_hz, bool* clock_ok, int32_t* env_samples, int32_t* overruns, int32_t* restarts, int32_t* psk_period);
+/* Write Tag Blind. Transmit one write frame and check nothing.  Wire: w\p\x */
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password);
 
-/* Enroll ID. Write a caller-supplied EM4100 ID onto the card in the field.  Wire: w\p\n */
-ow_status ow_wireless_rfid_enroll_id(ow_device* dev, const uint8_t* id, size_t id_len);
+/* Read Block. Read one 32-bit block from a T5577/T5557 by direct access.  Wire: w\p\b */
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts);
 
-/* Clone Capture. Read a card and hold its ID for a later clone write.  Wire: w\p\k */
-ow_status ow_wireless_rfid_clone_capture(ow_device* dev, int32_t timeout_ms);
+/* FSK read. Read an FSK tag (HID Prox, AWID, ioProx, Paradox, Pyramid, Destron) - the FSK stage of Read All, standalone.  Wire: w\p\f */
+ow_status ow_wireless_rfid_fsk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* modulation, uint8_t* id, size_t id_cap, size_t* id_len);
 
-/* Clone Write. Write the captured ID onto the card now on the coil.  Wire: w\p\j */
-ow_status ow_wireless_rfid_clone_write(ow_device* dev);
+/* Verify Block. Read one block back and compare it with an expected value.  Wire: w\p\v */
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats);
 
+/* PSK Read. Detect the PSK sub-carrier, demodulate it and identify the card.  Wire: w\p\p */
+ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* sub_carrier, int32_t* rate, int32_t* lock_permille, int32_t* confidence, int32_t* facility, int32_t* card_number, uint8_t* id, size_t id_cap, size_t* id_len);
+
+/* Read All. Sweep ASK, then PSK, then FSK, and report the first format that decodes twice.  Wire: w\p\l */
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle);
+
+/* Emulate Tag. Emulate a credential to an external 125 kHz reader.  Wire: w\p\u */
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name);
+
+
+/* Events emitted by RFID Functions: */
+/*   rfid (text) - data=string - 125 kHz tag stream: format, facility code and card number when the format has them, and id of each tag decoded while 's 1' is on or a search started by 'l on' is running */
+#define OW_EVENT_WIRELESS_RFID_RFID "rfid"
+/*   rfid_wave (text) - data=string - Wave scope output of 'e': one line per event - dump samples, wave-scope state, saved filename */
+#define OW_EVENT_WIRELESS_RFID_RFID_WAVE "rfid_wave"
 /* Launch Script. Not yet implemented; always reports failure.  Wire: s\a */
 ow_status ow_scripting_launch_script(ow_device* dev);
 
@@ -1991,34 +2216,45 @@ ow_status ow_scripting_wili_files_wili_default(ow_device* dev, const char* filep
 /* Remove Default. Removes the configured boot Wili project..  Wire: s\f\x */
 ow_status ow_scripting_wili_files_wili_remove_default(ow_device* dev);
 
-/* Stream ZoomIO Data. Enables or disables streaming of ZoomIO receive data to the host..  Wire: s\b\o */
+/* Stream ZoomIO Data. Enables or disables the host text and binary streams of ZoomIO output messages..  Wire: s\b\o */
 ow_status ow_scripting_zoom_io_enable_rx_stream(ow_device* dev, int32_t enable);
 
-/* Write to FIFO. Sends a single ZoomIO message after the given delay (us)..  Wire: s\b\w */
+/* Write to FIFO. Writes one message to the ZoomIO input FIFO. With the schedule table running, it is sent in place of the next due entry, and its delay sets the gap before the table continues..  Wire: s\b\w */
 ow_status ow_scripting_zoom_io_send_data(ow_device* dev, int32_t delay, const uint8_t* data, size_t data_len);
 
-/* Update Schedule Table. Updates a schedule-table transmit message..  Wire: s\b\u */
+/* Update Schedule Table. Sets one schedule-table entry: its message and the delay in microseconds from sending it to sending the next entry..  Wire: s\b\u */
 ow_status ow_scripting_zoom_io_update_table_data(ow_device* dev, int32_t table_index, int32_t delay, const uint8_t* data, size_t data_len);
 
-/* Setup Schedule Table. Sets up the schedule table size (0 to disable)..  Wire: s\b\p */
+/* Setup Schedule Table. Sets the number of schedule-table entries (0 to disable). Entry 0 is sent at once and the table repeats forever..  Wire: s\b\p */
 ow_status ow_scripting_zoom_io_enable_schedule_table(ow_device* dev, int32_t number_of_entries);
 
 /* Compile test. Compiles built-in ZoomIO milestone program and launches it on core1 as RISC-V.  Wire: s\b\c */
 ow_status ow_scripting_zoom_io_compile_test(ow_device* dev);
 
-/* Run ZoomIO. Compile and run a ZoomIO program on the RISC-V core1.  Wire: s\b\r */
+/* Load ZoomIO. Compile and load a ZoomIO program without starting it, so its input FIFO can be written before Run.  Wire: s\b\l */
+ow_status ow_scripting_zoom_io_load(ow_device* dev, const char* path);
+
+/* Run ZoomIO. Compile and run a ZoomIO program on the RISC-V core1; an empty path runs the loaded program.  Wire: s\b\r */
 ow_status ow_scripting_zoom_io_run_zio(ow_device* dev, const char* path);
 
 /* Stop ZoomIO. Reset core1 to stop the running program.  Wire: s\b\s */
 ow_status ow_scripting_zoom_io_stop_zio(ow_device* dev);
+
+/* Enable ZoomIO Message Queue. Turns on or off the queue that keeps ZoomIO output messages for scripts on the device, which read them with m. It keeps the 15 newest messages in one 32 KiB PSRAM block..  Wire: s\b\e */
+ow_status ow_scripting_zoom_io_enable_message_queue(ow_device* dev, int32_t enable);
+
+/* Read ZoomIO Message. Returns the next chunk (up to 256 bytes) of the oldest message in the ZoomIO message queue (e): status, start time and duration in nanoseconds, the whole message length, the chunk's offset, whether more of the message follows, then the bytes in hex..  Wire: s\b\m */
+ow_status ow_scripting_zoom_io_read_message(ow_device* dev, int32_t* status, int64_t* start_ns, uint64_t* duration_ns, int32_t* length, int32_t* offset, bool* more, uint8_t* data, size_t data_cap, size_t* data_len);
 
 /* Probe Exec Window. Stages a known pattern in ZoomIO's SCRATCH_X exec window, runs the full core1 launch sequence, and reads it back.  Wire: s\b\x */
 ow_status ow_scripting_zoom_io_exec_probe(ow_device* dev);
 
 
 /* Events emitted by ZoomIO Functions: */
-/*   zoomio (text) - data_bytes=hexbytes - ZoomIO received packet (hex bytes) */
+/*   zoomio (text) - status=decU8, start_ns=decS64, duration_ns=decU64, length=decU16, offset=decU16, data_bytes=hexbytes - One chunk of a ZoomIO output message (Stream ZoomIO Data o on): status (non-zero = earlier messages were lost: bit 0 Overflow, bit 1 Oversize), the start time and duration in nanoseconds on the event clock, the whole message length, this chunk's offset within it, then at most 64 data bytes in hex. A longer message is several events with rising offsets; length and offset let a client reassemble it. An empty message is one event with length 0 and no bytes */
 #define OW_EVENT_SCRIPTING_ZOOM_IO_ZOOMIO "zoomio"
+/*   zoomioReport (binary) - time_stamp_ns=decU64, duration_ns=decU64, length=decU16, status=decU8, data_bytes=hexbytes - ZoomIO output message report (binary API, Stream ZoomIO Data o on): start time and duration in nanoseconds on the event clock, the message length, status (non-zero = earlier messages were lost: bit 0 Overflow, bit 1 Oversize), then the whole message's data bytes zero-padded to a multiple of 4. One frame per message; a frame that does not fit the binary queue is skipped */
+#define OW_EVENT_SCRIPTING_ZOOM_IO_ZOOMIO_REPORT "zoomioReport"
 /* WASM Debug Start. Loads a .wilwasm for debugging..  Wire: s\w\c */
 ow_status ow_scripting_wasm_debug_debug_start(ow_device* dev, const char* path);
 

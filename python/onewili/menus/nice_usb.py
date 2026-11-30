@@ -124,10 +124,34 @@ Refused if the gadget is not attached (start it first) or if a script is already
 
         Enable to make Start Gadget present the VID/PID below instead of the script's own or the built-in personality's.
 
+        Each call toggles the setting. ``set_niceusb_force_vidpid(on)`` sets it and ``get_niceusb_force_vidpid()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("o", [], [])
+
+    def set_niceusb_force_vidpid(self, on: bool) -> Result:
+        r"""niceusb Force VID/PID: switch it on (True) or off (False).
+
+        Wire: ``i\n\o 1`` / ``i\n\o 0``, then ``i\n\o?`` to confirm the value took (saved on the board like a toggle).
+
+        Enable to make Start Gadget present the VID/PID below instead of the script's own or the built-in personality's.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("o", on)
+
+    def get_niceusb_force_vidpid(self) -> Result:
+        r"""niceusb Force VID/PID: read whether it is on (no side effect).
+
+        Wire: ``i\n\o?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("o", ["bool"])
 
     def niceusb_vid(self, value: int) -> Result:
         r"""niceusb VID.

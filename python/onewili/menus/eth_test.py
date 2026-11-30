@@ -93,7 +93,7 @@ class EthTest(MenuBase):
 
         Wire: ``i\r\t\s``
 
-        Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter)
+        Prints one line of key=value counters: mode link TXf TXb TXfail TXfps TXkbps RXf RXb RXfps RXkbps gap lost crc under over other echoq echos echod, then the T1S mirror t1sTx t1sTxDrop t1sRx t1sRxDrop bridgeActive t1sLinkUp, then port (usb, t1s or t1l: the wire the generator and counters run on) and the T1L mirror t1lTx t1lTxDrop t1lRx t1lRxDrop bridgeT1L t1lLinkUp. The fps/kbps values are 1 Hz rates; RXf counts received FWET test frames, other counts everything else (host OS chatter). Keys are only ever appended
 
         Returns:
             Result: Ok(stats: str) or Err(message).
@@ -208,10 +208,34 @@ class EthTest(MenuBase):
 
         When on, each generated frame carries a CRC32 over its sequence/timestamp/fill so the host can prove payload integrity; costs a CRC pass per frame at high rates
 
+        Each call toggles the setting. ``set_payload_crc(on)`` sets it and ``get_payload_crc()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("v", [], [])
+
+    def set_payload_crc(self, on: bool) -> Result:
+        r"""Payload CRC: switch it on (True) or off (False).
+
+        Wire: ``i\r\t\v 1`` / ``i\r\t\v 0``, then ``i\r\t\v?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, each generated frame carries a CRC32 over its sequence/timestamp/fill so the host can prove payload integrity; costs a CRC pass per frame at high rates
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("v", on)
+
+    def get_payload_crc(self) -> Result:
+        r"""Payload CRC: read whether it is on (no side effect).
+
+        Wire: ``i\r\t\v?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("v", ["bool"])
 
     def responder(self) -> Result:
         r"""Responder.
@@ -220,10 +244,34 @@ class EthTest(MenuBase):
 
         When on, the device answers as 10.55.0.2: ARP requests, ICMP echo (ping) and UDP echo on port 5556. Turn off to measure pure generator/counter behavior. (Served by lwIP when compiled in -- FW2MAIN_LWIP builds answer through the Network (TCP/IP) menu's stack and this toggle only drives the legacy mini-responder on non-lwIP builds)
 
+        Each call toggles the setting. ``set_responder(on)`` sets it and ``get_responder()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("a", [], [])
+
+    def set_responder(self, on: bool) -> Result:
+        r"""Responder: switch it on (True) or off (False).
+
+        Wire: ``i\r\t\a 1`` / ``i\r\t\a 0``, then ``i\r\t\a?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, the device answers as 10.55.0.2: ARP requests, ICMP echo (ping) and UDP echo on port 5556. Turn off to measure pure generator/counter behavior. (Served by lwIP when compiled in -- FW2MAIN_LWIP builds answer through the Network (TCP/IP) menu's stack and this toggle only drives the legacy mini-responder on non-lwIP builds)
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("a", on)
+
+    def get_responder(self) -> Result:
+        r"""Responder: read whether it is on (no side effect).
+
+        Wire: ``i\r\t\a?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("a", ["bool"])
 
     def loopback(self) -> Result:
         r"""Loopback.
@@ -232,10 +280,34 @@ class EthTest(MenuBase):
 
         When on, EVERY received frame is echoed back with its MAC addresses swapped and the generator/responder are disabled (mutually exclusive). Always off after a reboot
 
+        Each call toggles the setting. ``set_loopback(on)`` sets it and ``get_loopback()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("l", [], [])
+
+    def set_loopback(self, on: bool) -> Result:
+        r"""Loopback: switch it on (True) or off (False).
+
+        Wire: ``i\r\t\l 1`` / ``i\r\t\l 0``, then ``i\r\t\l?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, EVERY received frame is echoed back with its MAC addresses swapped and the generator/responder are disabled (mutually exclusive). Always off after a reboot
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("l", on)
+
+    def get_loopback(self) -> Result:
+        r"""Loopback: read whether it is on (no side effect).
+
+        Wire: ``i\r\t\l?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("l", ["bool"])
 
     def frame_type(self, value: int) -> Result:
         r"""Frame Type.
@@ -251,3 +323,18 @@ class EthTest(MenuBase):
             Result: Ok(None) or Err(message).
         """
         return self._call("t", [encoding.enc_int(value)], [])
+
+    def port(self, value: int) -> Result:
+        r"""Port.
+
+        Wire: ``i\r\t\w``
+
+        Wire the test engine runs on: usb = the USB network adapter (default; with a bridge on the generator sends onto the bridged wire), t1s = the 10BASE-T1S port, t1l = the 10BASE-T1L port. On t1s/t1l the generator transmits from that port's MAC and IP address (udp frames broadcast to its subnet), received FWET test frames and the loopback come from that port, and that port's TCP/IP interface answers ping and UDP echo. A full transmit queue on t1s/t1l is waited out rather than counted in TXfail. The generator stops when the port changes and refuses to start while the port's link is down
+
+        Args:
+            value: value ().
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("w", [encoding.enc_int(value)], [])

@@ -375,3 +375,96 @@ s            # poll: flashing progress partition_index partition_count
             Result: Ok(flashing: bool, progress: int, partition_index: int, partition_count: int) or Err(message).
         """
         return self._call("s", [], ["bool", "int", "int", "int"])
+
+    def start_app_esp32(self, path: str) -> Result:
+        r"""Start App ESP32 Half.
+
+        Wire: ``w\a\u``
+
+        Starts the ESP32 half carried inside a two-processor app UF2
+
+        # Start App ESP32 Half
+
+Starts the ESP32 app image a DISPLAY app UF2 carries. The image is written to a custom app slot only when no slot already holds it; the ESP32 is then restarted into that slot. The stock ESP32 firmware is never rewritten.
+
+## Argument
+
+- `path` (`string`) - SD card path of the UF2.
+
+## Returns
+
+- `success` - `true` if the sequence was STARTED. It runs in the background; follow the `[*espflasher <message> <0|1>]` events or poll `App Slot Status`.
+
+Fails immediately when the file carries no valid ESP32 image, or with `Busy` while a flash or another slot sequence is running.
+
+        Enter the app UF2 path on the SD card (e.g. 1:/apps/dualcpu.uf2)
+
+        Args:
+            path: path (string).
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("u", [encoding.enc_str(path)], [])
+
+    def return_to_stock(self) -> Result:
+        r"""Return ESP32 To Stock.
+
+        Wire: ``w\a\l``
+
+        Restarts the ESP32 into its stock firmware
+
+        # Return ESP32 To Stock
+
+Clears the ESP32 boot selection and restarts it into the stock firmware. The running image is asked first; if it does not answer, the selection is erased through the ROM loader. Custom app slots keep their images.
+
+## Returns
+
+- `success` - `true` if the sequence was STARTED. Follow the `[*espflasher <message> <0|1>]` events or poll `App Slot Status`.
+
+Fails with `Busy` while a flash, a loader session or another slot sequence is running.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("l", [], [])
+
+    def refresh_app_slots(self) -> Result:
+        r"""Refresh App Slots.
+
+        Wire: ``w\a\x``
+
+        Asks the ESP32 which app slots it has and what they hold
+
+        # Refresh App Slots
+
+Asks the ESP32 about its stock partition and its two custom app slots. Runs in the background; read the result with `App Slot Status`.
+
+## Returns
+
+- `success` - `true` if the query was STARTED.
+
+The sequence ends as failed when the ESP32 does not answer, which is what firmware without app slots does.
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._call("x", [], [])
+
+    def app_slot_status(self) -> Result:
+        r"""App Slot Status.
+
+        Wire: ``w\a\v``
+
+        Reports the app-slot sequence state and what the ESP32 last said about its slots
+
+        # App Slot Status
+
+- `state` - 0 idle, 1 running, 2 done, 3 failed.
+- slots - 0 stock, 1 slot A, 2 slot B, 255 unknown.
+- flags - 1 slot present, 2 holds an app image, 4 hash valid.
+
+        Returns:
+            Result: Ok(busy: bool, state: int, running_slot: int, boot_slot: int, launched_slot: int, slot_a_flags: int, slot_a_size: int, slot_b_flags: int, slot_b_size: int) or Err(message).
+        """
+        return self._call("v", [], ["bool", "int", "int", "int", "int", "int", "int", "int", "int"])

@@ -7,6 +7,12 @@ pub fn push_int(cmd: &mut String, v: i64) {
     cmd.push_str(&v.to_string());
 }
 
+/// decU64: the whole unsigned range, in decimal.
+pub fn push_u64(cmd: &mut String, v: u64) {
+    cmd.push(' ');
+    cmd.push_str(&v.to_string());
+}
+
 pub fn push_hex(cmd: &mut String, v: u64, width: usize) {
     cmd.push(' ');
     cmd.push_str(&format!("{v:0width$X}"));
@@ -40,6 +46,13 @@ fn next<'a>(toks: &mut impl Iterator<Item = &'a str>) -> Result<&'a str, OwError
 pub fn tok_int<'a>(toks: &mut impl Iterator<Item = &'a str>) -> Result<i64, OwError> {
     let t = next(toks)?;
     t.parse::<i64>()
+        .map_err(|_| OwError::Protocol(format!("bad int token {t:?}")))
+}
+
+/// decU64: the whole unsigned range, in decimal.
+pub fn tok_u64<'a>(toks: &mut impl Iterator<Item = &'a str>) -> Result<u64, OwError> {
+    let t = next(toks)?;
+    t.parse::<u64>()
         .map_err(|_| OwError::Protocol(format!("bad int token {t:?}")))
 }
 

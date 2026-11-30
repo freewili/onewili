@@ -78,10 +78,34 @@ class T1STc10(MenuBase):
 
         When on, Generate Wake (and a wake forwarded during sleep) puts a 1 ms wake burst onto the MDI so the far end of the T1S segment wakes. At least one of Forward to MDI / Forward to WAKE_OUT must be on for Generate Wake to do anything
 
+        Each call toggles the setting. ``set_forward_to_mdi(on)`` sets it and ``get_forward_to_mdi()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("m", [], [])
+
+    def set_forward_to_mdi(self, on: bool) -> Result:
+        r"""Forward to MDI: switch it on (True) or off (False).
+
+        Wire: ``i\r\w\m 1`` / ``i\r\w\m 0``, then ``i\r\w\m?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, Generate Wake (and a wake forwarded during sleep) puts a 1 ms wake burst onto the MDI so the far end of the T1S segment wakes. At least one of Forward to MDI / Forward to WAKE_OUT must be on for Generate Wake to do anything
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("m", on)
+
+    def get_forward_to_mdi(self) -> Result:
+        r"""Forward to MDI: read whether it is on (no side effect).
+
+        Wire: ``i\r\w\m?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("m", ["bool"])
 
     def forward_to_wakeout(self) -> Result:
         r"""Forward to WAKE_OUT.
@@ -90,10 +114,34 @@ class T1STc10(MenuBase):
 
         When on, Generate Wake (and a wake forwarded during sleep) emits a 90 us pulse on the PHY's WAKE_OUT pin (routed to the header on Orca; the host cannot observe it). At least one of Forward to MDI / Forward to WAKE_OUT must be on for Generate Wake to do anything
 
+        Each call toggles the setting. ``set_forward_to_wakeout(on)`` sets it and ``get_forward_to_wakeout()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("o", [], [])
+
+    def set_forward_to_wakeout(self, on: bool) -> Result:
+        r"""Forward to WAKE_OUT: switch it on (True) or off (False).
+
+        Wire: ``i\r\w\o 1`` / ``i\r\w\o 0``, then ``i\r\w\o?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, Generate Wake (and a wake forwarded during sleep) emits a 90 us pulse on the PHY's WAKE_OUT pin (routed to the header on Orca; the host cannot observe it). At least one of Forward to MDI / Forward to WAKE_OUT must be on for Generate Wake to do anything
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("o", on)
+
+    def get_forward_to_wakeout(self) -> Result:
+        r"""Forward to WAKE_OUT: read whether it is on (no side effect).
+
+        Wire: ``i\r\w\o?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("o", ["bool"])
 
     def wake_on_mdi(self) -> Result:
         r"""Wake on MDI.
@@ -102,10 +150,34 @@ class T1STc10(MenuBase):
 
         When on, a sleeping PHY wakes on energy detected on the MDI (any activity, not only a TC10 wake burst). Applied at the next Enter Sleep
 
+        Each call toggles the setting. ``set_wake_on_mdi(on)`` sets it and ``get_wake_on_mdi()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("a", [], [])
+
+    def set_wake_on_mdi(self, on: bool) -> Result:
+        r"""Wake on MDI: switch it on (True) or off (False).
+
+        Wire: ``i\r\w\a 1`` / ``i\r\w\a 0``, then ``i\r\w\a?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, a sleeping PHY wakes on energy detected on the MDI (any activity, not only a TC10 wake burst). Applied at the next Enter Sleep
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("a", on)
+
+    def get_wake_on_mdi(self) -> Result:
+        r"""Wake on MDI: read whether it is on (no side effect).
+
+        Wire: ``i\r\w\a?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("a", ["bool"])
 
     def wake_on_wakein(self) -> Result:
         r"""Wake on WAKE_IN.
@@ -114,10 +186,34 @@ class T1STc10(MenuBase):
 
         When on, a sleeping PHY wakes on a HIGH pulse longer than 40 us on its WAKE_IN pin (Local Wake Pulse drives that pin from the IO expander). Applied at the next Enter Sleep
 
+        Each call toggles the setting. ``set_wake_on_wakein(on)`` sets it and ``get_wake_on_wakein()`` reads it.
+
         Returns:
             Result: Ok(None) or Err(message).
         """
         return self._call("n", [], [])
+
+    def set_wake_on_wakein(self, on: bool) -> Result:
+        r"""Wake on WAKE_IN: switch it on (True) or off (False).
+
+        Wire: ``i\r\w\n 1`` / ``i\r\w\n 0``, then ``i\r\w\n?`` to confirm the value took (saved on the board like a toggle).
+
+        When on, a sleeping PHY wakes on a HIGH pulse longer than 40 us on its WAKE_IN pin (Local Wake Pulse drives that pin from the IO expander). Applied at the next Enter Sleep
+
+        Returns:
+            Result: Ok(None) or Err(message).
+        """
+        return self._set_bool("n", on)
+
+    def get_wake_on_wakein(self) -> Result:
+        r"""Wake on WAKE_IN: read whether it is on (no side effect).
+
+        Wire: ``i\r\w\n?``
+
+        Returns:
+            Result: Ok(bool) or Err(message).
+        """
+        return self._query("n", ["bool"])
 
     def sleep_inhibit_delay(self, value: int) -> Result:
         r"""Sleep Inhibit Delay.

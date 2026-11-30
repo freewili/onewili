@@ -36,9 +36,9 @@ impl<'a> Wifi<'a> {
     }
 
     /// Stop Access Point. Turns off Access Point. Wire: `w\w\t`
-    pub fn on_discconect_from_station(&mut self) -> Result<(), OwError> {
+    pub fn on_stop_access_point(&mut self) -> Result<(), OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(330 /* CMD_WIRELESS_WIFI_ON_DISCCONECT_FROM_STATION */, &a)?;
+        let _r = crate::transport::call(330 /* CMD_WIRELESS_WIFI_ON_STOP_ACCESS_POINT */, &a)?;
         Ok(())
     }
 
@@ -59,9 +59,9 @@ impl<'a> Wifi<'a> {
     }
 
     /// Disconnect From Wifi Access Point. Disconnect from Wifi Stations. Wire: `w\w\f`
-    pub fn on_discconect_from_station_2(&mut self) -> Result<(), OwError> {
+    pub fn on_discconect_from_station(&mut self) -> Result<(), OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(333 /* CMD_WIRELESS_WIFI_ON_DISCCONECT_FROM_STATION_2 */, &a)?;
+        let _r = crate::transport::call(333 /* CMD_WIRELESS_WIFI_ON_DISCCONECT_FROM_STATION */, &a)?;
         Ok(())
     }
 

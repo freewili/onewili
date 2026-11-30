@@ -28,6 +28,19 @@ def _parse_or_none(line: str):
         return None
 
 
+def _drain(*queues) -> int:
+    """Empty the given queues without blocking; returns how many items went."""
+    count = 0
+    for q in queues:
+        while True:
+            try:
+                q.get_nowait()
+            except queue.Empty:
+                break
+            count += 1
+    return count
+
+
 class FrameRouter:
     """Routes console lines into the frames/events/lines queues, rejoining a
     frame the firmware split by printing a newline into its payload.
@@ -159,13 +172,19 @@ class Transport:
         except queue.Empty:
             return None
 
+    def flush_replies(self) -> None:
+        """Discard stale command replies and raw lines, keeping queued events.
+        Every command starts with this, so an event that arrived before (or
+        between) commands is still there for OneWili.next_event()/listen()."""
+        _drain(self.frames, self.lines)
+
+    def clear_events(self) -> int:
+        """Discard every queued event; returns how many there were."""
+        return _drain(self.events)
+
     def flush_queues(self) -> None:
-        for q in (self.frames, self.events, self.lines):
-            while True:
-                try:
-                    q.get_nowait()
-                except queue.Empty:
-                    break
+        """Discard everything queued: replies, raw lines and events."""
+        _drain(self.frames, self.events, self.lines)
 
     def pause_reader(self, timeout: float = 1.0) -> None:
         """Stop the background reader thread from touching the serial port so

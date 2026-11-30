@@ -115,7 +115,7 @@ impl<'a> Gui<'a> {
         Ok(())
     }
 
-    /// Reinit LCD Panel. Tells DISPLAY to re-initialize its ST7796 LCD panel without rebooting. Arg: mode 0-2.. Wire: `g\r`
+    /// Reinit LCD Panel. Tells DISPLAY to recover its ST7796 LCD panel without rebooting. Arg: mode 0-2 (2 = hardware reset + full re-init).. Wire: `g\r`
     pub fn reinit_lcd_panel(&mut self, mode: i32) -> Result<(), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(mode);

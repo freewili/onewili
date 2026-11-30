@@ -33,6 +33,11 @@ static inline int ow__pack_i32(uint8_t* b, int off, int32_t v) {
     memcpy(b + off, &v, 4); return off + 4; }
 static inline int ow__pack_u32(uint8_t* b, int off, uint32_t v) {
     memcpy(b + off, &v, 4); return off + 4; }
+/* decS64 / decU64 values travel as 8 bytes. */
+static inline int ow__pack_i64(uint8_t* b, int off, int64_t v) {
+    memcpy(b + off, &v, 8); return off + 8; }
+static inline int ow__pack_u64(uint8_t* b, int off, uint64_t v) {
+    memcpy(b + off, &v, 8); return off + 8; }
 static inline int ow__pack_u8(uint8_t* b, int off, uint8_t v) {
     b[off] = v; return off + 1; }
 static inline int ow__pack_f32(uint8_t* b, int off, float v) {
@@ -47,6 +52,10 @@ static inline int32_t  ow__take_i32(const uint8_t* b, int* off) {
     int32_t v; memcpy(&v, b + *off, 4); *off += 4; return v; }
 static inline uint32_t ow__take_u32(const uint8_t* b, int* off) {
     uint32_t v; memcpy(&v, b + *off, 4); *off += 4; return v; }
+static inline int64_t  ow__take_i64(const uint8_t* b, int* off) {
+    int64_t v; memcpy(&v, b + *off, 8); *off += 8; return v; }
+static inline uint64_t ow__take_u64(const uint8_t* b, int* off) {
+    uint64_t v; memcpy(&v, b + *off, 8); *off += 8; return v; }
 static inline uint8_t  ow__take_u8(const uint8_t* b, int* off) {
     uint8_t v = b[*off]; *off += 1; return v; }
 static inline float    ow__take_f32(const uint8_t* b, int* off) {

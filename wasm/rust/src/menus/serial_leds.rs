@@ -47,6 +47,16 @@ impl<'a> SerialLeds<'a> {
         Ok(())
     }
 
+    /// Set Pixels. Sets a run of individually coloured LEDs in one command: strip 0-7, start index, then 3 hex bytes per LED (R G B), or 4 on an rgbw strip (R G B W). About 160 LEDs fit in one command.. Wire: `i\l\p`
+    pub fn set_pixels(&mut self, strip: i32, start: i32, pixels: &[u8]) -> Result<(), OwError> {
+        let mut a = crate::transport::Args::new();
+        a.i32(strip);
+        a.i32(start);
+        a.bytes(pixels);
+        let _r = crate::transport::call(709 /* CMD_IO_SERIAL_LEDS_SET_PIXELS */, &a)?;
+        Ok(())
+    }
+
     /// Set Show. Runs a light show pattern on one strip (0-7) or all strips (-1). Wire: `i\l\w`
     pub fn set_show(&mut self, strip: i32, show: owLEDLightShow) -> Result<(), OwError> {
         let mut a = crate::transport::Args::new();

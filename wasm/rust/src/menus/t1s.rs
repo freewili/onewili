@@ -64,7 +64,7 @@ impl<'a> T1s<'a> {
         Ok(_r.u32())
     }
 
-    /// Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. Always off after a reboot. Wire: `i\r\b`
+    /// Bridge. When on, host NCM frames forward to the T1S wire and T1S frames forward to the host (the local classifier/responder/loopback step aside) and the host adapter's link mirrors the T1S link. One bridge at a time: turning this on turns the 10BaseT1L menu's Bridge off. Always off after a reboot. Wire: `i\r\b`
     pub fn bridge(&mut self) -> Result<(), OwError> {
         let a = crate::transport::Args::new();
         let _r = crate::transport::call(563 /* CMD_IO_T1S_BRIDGE */, &a)?;

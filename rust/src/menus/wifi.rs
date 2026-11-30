@@ -32,7 +32,7 @@ impl<'a> Wifi<'a> {
     }
 
     /// Stop Access Point. Turns off Access Point. Wire: `w\w\t`
-    pub fn on_discconect_from_station(&mut self) -> Result<(), OwError> {
+    pub fn on_stop_access_point(&mut self) -> Result<(), OwError> {
         let cmd = String::from("w\\w\\t");
         self.t.call(&cmd)?;
         Ok(())
@@ -55,7 +55,7 @@ impl<'a> Wifi<'a> {
     }
 
     /// Disconnect From Wifi Access Point. Disconnect from Wifi Stations. Wire: `w\w\f`
-    pub fn on_discconect_from_station_2(&mut self) -> Result<(), OwError> {
+    pub fn on_discconect_from_station(&mut self) -> Result<(), OwError> {
         let cmd = String::from("w\\w\\f");
         self.t.call(&cmd)?;
         Ok(())
