@@ -4,7 +4,18 @@
 
 ## enable_linux_cpu
 
-Enable Linux CPU. Not yet implemented; always reports failure
+Enable Linux CPU. Toggles the Linux CPU power and reports the new state
+
+##### Enable Linux CPU
+
+Switches the Linux CPU power on if it is off, and off if it is on.
+
+###### Returns
+- `on` - the state it switched to: 1 for on, 0 for off.
+
+###### Behavior
+- It toggles and takes no argument, so read the reply to know which way it went.
+- Answers Failed until the power zone state has arrived from the PIC, about a second after boot.
 
 Wire command: `l\a`
 

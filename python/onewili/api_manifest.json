@@ -5482,7 +5482,7 @@
       "doc": "Linux Functions",
       "methods": [
         {
-          "doc": "Enable Linux CPU\n\nNot yet implemented; always reports failure",
+          "doc": "Enable Linux CPU\n\nToggles the Linux CPU power and reports the new state\n\n## Enable Linux CPU\n\nSwitches the Linux CPU power on if it is off, and off if it is on.\n\n### Returns\n- `on` - the state it switched to: 1 for on, 0 for off.\n\n### Behavior\n- It toggles and takes no argument, so read the reply to know which way it went.\n- Answers Failed until the power zone state has arrived from the PIC, about a second after boot.",
           "is_setting": false,
           "name": "enable_linux_cpu",
           "params": [],
