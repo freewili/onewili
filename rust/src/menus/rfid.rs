@@ -109,20 +109,20 @@ impl<'a> Rfid<'a> {
     }
 
     /// Write Tag Blind. Transmit one write frame and check nothing. Wire: `w\p\x`
-    pub fn write_tag_blind(&mut self, block: i32, value: u32, password: u32) -> Result<(), OwError> {
+    pub fn write_tag_blind(&mut self, block: i32, value: u32, password: &str) -> Result<(), OwError> {
         let mut cmd = String::from("w\\p\\x");
         encoding::push_int(&mut cmd, block as i64);
         encoding::push_hex(&mut cmd, value as u64, 1);
-        encoding::push_hex(&mut cmd, password as u64, 1);
+        encoding::push_str(&mut cmd, password);
         self.t.call(&cmd)?;
         Ok(())
     }
 
     /// Read Block. Read one 32-bit block from a T5577/T5557 by direct access. Wire: `w\p\b`
-    pub fn read_block(&mut self, block: i32, password: u32) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError> {
+    pub fn read_block(&mut self, block: i32, password: &str) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError> {
         let mut cmd = String::from("w\\p\\b");
         encoding::push_int(&mut cmd, block as i64);
-        encoding::push_hex(&mut cmd, password as u64, 1);
+        encoding::push_str(&mut cmd, password);
         let resp = self.t.call(&cmd)?;
         let mut toks = resp.split_whitespace();
         let block = encoding::tok_int(&mut toks)? as i32;
@@ -148,11 +148,11 @@ impl<'a> Rfid<'a> {
     }
 
     /// Verify Block. Read one block back and compare it with an expected value. Wire: `w\p\v`
-    pub fn verify_block(&mut self, block: i32, expected: u32, password: u32) -> Result<(i32, u32, bool, i32, i32), OwError> {
+    pub fn verify_block(&mut self, block: i32, expected: u32, password: &str) -> Result<(i32, u32, bool, i32, i32), OwError> {
         let mut cmd = String::from("w\\p\\v");
         encoding::push_int(&mut cmd, block as i64);
         encoding::push_hex(&mut cmd, expected as u64, 1);
-        encoding::push_hex(&mut cmd, password as u64, 1);
+        encoding::push_str(&mut cmd, password);
         let resp = self.t.call(&cmd)?;
         let mut toks = resp.split_whitespace();
         let block = encoding::tok_int(&mut toks)? as i32;

@@ -468,18 +468,18 @@ Wire command: `w\p\x`
 |---|---|
 | block | dec |
 | value | hex |
-| password | hex |
+| password | string |
 
 Returns: none (Ok/Err only)
 
 ```python
-dev.wireless.rfid.write_tag_blind(block: int, value: int, password: int) -> Result
+dev.wireless.rfid.write_tag_blind(block: int, value: int, password: str) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password);
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, const char* password);
 ```
 ```rust
-dev.wireless().rfid().write_tag_blind(block: i32, value: u32, password: u32) -> Result<(), OwError>
+dev.wireless().rfid().write_tag_blind(block: i32, value: u32, password: &str) -> Result<(), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
@@ -531,18 +531,18 @@ Wire command: `w\p\b`
 | Arg | Wire type |
 |---|---|
 | block | dec |
-| password | hex |
+| password | string |
 
 Returns: block (dec), value (hex), rate (decU32), line_code (dec), repeats (dec), cells (decU32), attempts (dec)
 
 ```python
-dev.wireless.rfid.read_block(block: int, password: int) -> Result
+dev.wireless.rfid.read_block(block: int, password: str) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts);
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, const char* password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts);
 ```
 ```rust
-dev.wireless().rfid().read_block(block: i32, password: u32) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError>
+dev.wireless().rfid().read_block(block: i32, password: &str) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
@@ -632,18 +632,18 @@ Wire command: `w\p\v`
 |---|---|
 | block | dec |
 | expected | hex |
-| password | hex |
+| password | string |
 
 Returns: block (dec), value (hex), match (bool), rate (decU32), repeats (dec)
 
 ```python
-dev.wireless.rfid.verify_block(block: int, expected: int, password: int) -> Result
+dev.wireless.rfid.verify_block(block: int, expected: int, password: str) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats);
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, const char* password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats);
 ```
 ```rust
-dev.wireless().rfid().verify_block(block: i32, expected: u32, password: u32) -> Result<(i32, u32, bool, i32, i32), OwError>
+dev.wireless().rfid().verify_block(block: i32, expected: u32, password: &str) -> Result<(i32, u32, bool, i32, i32), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).

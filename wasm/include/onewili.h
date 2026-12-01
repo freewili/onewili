@@ -1763,7 +1763,7 @@ ow_status ow_wireless_nfc_get_status(ow_device* dev);
 /* Events emitted by NFC Functions: */
 /*   nfc (text) - data=string - NFC card status text (card detected / removed) */
 #define OW_EVENT_WIRELESS_NFC_NFC "nfc"
-/* List Saved Cards. List all .nfc files in the saved cards directory.  Wire: w\n\s\l */
+/* List Saved Cards. List the saved cards in /nfc/saved.  Wire: w\n\s\l */
 ow_status ow_wireless_nfc_saved_cards_list_saved_cards(ow_device* dev);
 
 /* Load Card. Load card data from .nfc file.  Wire: w\n\s\o */
@@ -2140,16 +2140,16 @@ ow_status ow_wireless_rfid_wave_scope(ow_device* dev, const char* verb, const ch
 ow_status ow_wireless_rfid_write_tag(ow_device* dev, const char* verb, const char* arg1, const char* arg2, const char* arg3, int32_t* mode, int32_t* format, int32_t* block, int32_t* blocks, int32_t* needed, uint32_t* wrote, uint32_t* read, uint32_t* word0, uint32_t* word1, uint32_t* word2, uint32_t* word3, int32_t* result, int32_t* status, int32_t* reason, char* id, size_t id_cap);
 
 /* Write Tag Blind. Transmit one write frame and check nothing.  Wire: w\p\x */
-ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password);
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, const char* password);
 
 /* Read Block. Read one 32-bit block from a T5577/T5557 by direct access.  Wire: w\p\b */
-ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts);
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, const char* password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts);
 
 /* FSK read. Read an FSK tag (HID Prox, AWID, ioProx, Paradox, Pyramid, Destron) - the FSK stage of Read All, standalone.  Wire: w\p\f */
 ow_status ow_wireless_rfid_fsk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* modulation, uint8_t* id, size_t id_cap, size_t* id_len);
 
 /* Verify Block. Read one block back and compare it with an expected value.  Wire: w\p\v */
-ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats);
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, const char* password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats);
 
 /* PSK Read. Detect the PSK sub-carrier, demodulate it and identify the card.  Wire: w\p\p */
 ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* sub_carrier, int32_t* rate, int32_t* lock_permille, int32_t* confidence, int32_t* facility, int32_t* card_number, uint8_t* id, size_t id_cap, size_t* id_len);

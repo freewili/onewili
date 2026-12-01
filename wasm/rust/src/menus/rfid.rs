@@ -82,20 +82,20 @@ impl<'a> Rfid<'a> {
     }
 
     /// Write Tag Blind. Transmit one write frame and check nothing. Wire: `w\p\x`
-    pub fn write_tag_blind(&mut self, block: i32, value: u32, password: u32) -> Result<(), OwError> {
+    pub fn write_tag_blind(&mut self, block: i32, value: u32, password: &str) -> Result<(), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(block);
         a.u32(value);
-        a.u32(password);
+        a.str(password);
         let _r = crate::transport::call(627 /* CMD_WIRELESS_RFID_WRITE_TAG_BLIND */, &a)?;
         Ok(())
     }
 
     /// Read Block. Read one 32-bit block from a T5577/T5557 by direct access. Wire: `w\p\b`
-    pub fn read_block(&mut self, block: i32, password: u32) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError> {
+    pub fn read_block(&mut self, block: i32, password: &str) -> Result<(i32, u32, i32, i32, i32, i32, i32), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(block);
-        a.u32(password);
+        a.str(password);
         let mut _r = crate::transport::call(527 /* CMD_WIRELESS_RFID_READ_BLOCK */, &a)?;
         Ok((_r.i32(), _r.u32(), _r.i32(), _r.i32(), _r.i32(), _r.i32(), _r.i32()))
     }
@@ -109,11 +109,11 @@ impl<'a> Rfid<'a> {
     }
 
     /// Verify Block. Read one block back and compare it with an expected value. Wire: `w\p\v`
-    pub fn verify_block(&mut self, block: i32, expected: u32, password: u32) -> Result<(i32, u32, bool, i32, i32), OwError> {
+    pub fn verify_block(&mut self, block: i32, expected: u32, password: &str) -> Result<(i32, u32, bool, i32, i32), OwError> {
         let mut a = crate::transport::Args::new();
         a.i32(block);
         a.u32(expected);
-        a.u32(password);
+        a.str(password);
         let mut _r = crate::transport::call(626 /* CMD_WIRELESS_RFID_VERIFY_BLOCK */, &a)?;
         Ok((_r.i32(), _r.u32(), _r.u8() != 0, _r.i32(), _r.i32()))
     }

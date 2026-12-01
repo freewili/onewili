@@ -368,7 +368,7 @@ The reply layout replaced an older two-field form at the same id, so callers of 
         """
         return self._call("w", [encoding.enc_str(verb), encoding.enc_str(arg1), encoding.enc_str(arg2), encoding.enc_str(arg3)], ["int", "int", "int", "int", "int", "hex", "hex", "hex", "hex", "hex", "hex", "int", "int", "int", "str"])
 
-    def write_tag_blind(self, block: int, value: int, password: int) -> Result:
+    def write_tag_blind(self, block: int, value: int, password: str) -> Result:
         r"""Write Tag Blind.
 
         Wire: ``w\p\x``
@@ -394,14 +394,14 @@ The optional password is the card's existing password, accepted only when the ca
         Args:
             block: block (dec).
             value: value (hex).
-            password: password (hex).
+            password: password (string).
 
         Returns:
             Result: Ok(None) or Err(message).
         """
-        return self._call("x", [encoding.enc_int(block), encoding.enc_hex(value), encoding.enc_hex(password)], [])
+        return self._call("x", [encoding.enc_int(block), encoding.enc_hex(value), encoding.enc_str(password)], [])
 
-    def read_block(self, block: int, password: int) -> Result:
+    def read_block(self, block: int, password: str) -> Result:
         r"""Read Block.
 
         Wire: ``w\p\b``
@@ -445,12 +445,12 @@ This command replaced Raw Bits at the same id, so callers of the old `raw_bits()
 
         Args:
             block: block (dec).
-            password: password (hex).
+            password: password (string).
 
         Returns:
             Result: Ok(block: int, value: int, rate: int, line_code: int, repeats: int, cells: int, attempts: int) or Err(message).
         """
-        return self._call("b", [encoding.enc_int(block), encoding.enc_hex(password)], ["int", "hex", "int", "int", "int", "int", "int"])
+        return self._call("b", [encoding.enc_int(block), encoding.enc_str(password)], ["int", "hex", "int", "int", "int", "int", "int"])
 
     def fsk_read(self, window_ms: int) -> Result:
         r"""FSK read.
@@ -493,7 +493,7 @@ Use `p` for Indala, `l` to read any type, and `b` to read a block from a T5577 c
         """
         return self._call("f", [encoding.enc_int(window_ms)], ["int", "int", "bytes"])
 
-    def verify_block(self, block: int, expected: int, password: int) -> Result:
+    def verify_block(self, block: int, expected: int, password: str) -> Result:
         r"""Verify Block.
 
         Wire: ``w\p\v``
@@ -522,12 +522,12 @@ For scripts, the success flag only says a trustworthy read was delivered; read `
         Args:
             block: block (dec).
             expected: expected (hex).
-            password: password (hex).
+            password: password (string).
 
         Returns:
             Result: Ok(block: int, value: int, match: bool, rate: int, repeats: int) or Err(message).
         """
-        return self._call("v", [encoding.enc_int(block), encoding.enc_hex(expected), encoding.enc_hex(password)], ["int", "hex", "bool", "int", "int"])
+        return self._call("v", [encoding.enc_int(block), encoding.enc_hex(expected), encoding.enc_str(password)], ["int", "hex", "bool", "int", "int"])
 
     def psk_read(self, window_ms: int) -> Result:
         r"""PSK Read.

@@ -8580,7 +8580,7 @@ ow_status ow_wireless_rfid_write_tag(ow_device* dev, const char* verb, const cha
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password)
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, const char* password)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -8588,20 +8588,20 @@ ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\x")) != OW_OK) return r;
     if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
     if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)value, 1)) != OW_OK) return r;
-    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, password)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     (void)resp;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts)
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, const char* password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\b")) != OW_OK) return r;
     if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
-    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, password)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
@@ -8638,7 +8638,7 @@ ow_status ow_wireless_rfid_fsk_read(ow_device* dev, int32_t window_ms, int32_t* 
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats)
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, const char* password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -8646,7 +8646,7 @@ ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t 
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\p\\v")) != OW_OK) return r;
     if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)block)) != OW_OK) return r;
     if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)expected, 1)) != OW_OK) return r;
-    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)password, 1)) != OW_OK) return r;
+    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, password)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
     { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
