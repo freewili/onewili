@@ -51,13 +51,13 @@ impl<'a> Rfid<'a> {
     }
 
     /// Saved Credentials. Save, list, load, slot or compare a credential on the SD card. Wire: `w\p\y`
-    pub fn save_credential(&mut self, verb: &str, name: &str, option: &str) -> Result<(), OwError> {
+    pub fn save_credential(&mut self, verb: &str, name: &str, option: &str) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(verb);
         a.str(name);
         a.str(option);
-        let _r = crate::transport::call(632 /* CMD_WIRELESS_RFID_SAVE_CREDENTIAL */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(632 /* CMD_WIRELESS_RFID_SAVE_CREDENTIAL */, &a)?;
+        Ok(_r.string())
     }
 
     /// Wave Scope. Dump the RFID wave (FSK tone, PSK phase, ASK envelope) and save the frame to SD as CSV. Wire: `w\p\e`
@@ -127,20 +127,20 @@ impl<'a> Rfid<'a> {
     }
 
     /// Read All. Sweep ASK, then PSK, then FSK, and report the first format that decodes twice. Wire: `w\p\l`
-    pub fn read_all(&mut self, verb: &str, cycle: i32) -> Result<(), OwError> {
+    pub fn read_all(&mut self, verb: &str, cycle: i32) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(verb);
         a.i32(cycle);
-        let _r = crate::transport::call(630 /* CMD_WIRELESS_RFID_READ_ALL */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(630 /* CMD_WIRELESS_RFID_READ_ALL */, &a)?;
+        Ok(_r.string())
     }
 
     /// Emulate Tag. Emulate a credential to an external 125 kHz reader. Wire: `w\p\u`
-    pub fn emulate(&mut self, verb: &str, name: &str) -> Result<(), OwError> {
+    pub fn emulate(&mut self, verb: &str, name: &str) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(verb);
         a.str(name);
-        let _r = crate::transport::call(537 /* CMD_WIRELESS_RFID_EMULATE */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(537 /* CMD_WIRELESS_RFID_EMULATE */, &a)?;
+        Ok(_r.string())
     }
 }

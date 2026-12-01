@@ -36,9 +36,9 @@ class WiliFiles(MenuBase):
         Saves the current Wili project to its source path.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("s", [], [])
+        return self._call("s", [], ["str"])
 
     def wili_reset(self) -> Result:
         r"""Reset.

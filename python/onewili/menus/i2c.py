@@ -28,7 +28,27 @@ class I2C(MenuBase):
 
         Wire: ``i\i\w``
 
-        Writes data to a specific I2C Address
+        Writes data bytes to a register of an I2C device
+
+        ## Write
+
+Writes bytes to a register of an I2C device on the breakout bus (SDA 16 / SCL 17).
+
+### Usage
+```
+w 50 00 DE AD
+```
+Writes DE AD to register 0x00 of the device at address 0x50.
+
+### Arguments
+- `address` - 7-bit device address, two hex digits.
+- `register` - register index, two hex digits.
+- `dataBytes` - zero or more data bytes, two hex digits each.
+
+### Behavior
+- Every value is a two-digit hex group without a 0x prefix; anything else answers Invalid.
+- Answers Failed when no device acknowledges.
+- Needs the FPGA power zone.
 
         Hex: Address, Register, Data Byte(s) Separated By Spaces
 
@@ -42,19 +62,44 @@ class I2C(MenuBase):
         """
         return self._call("w", [encoding.enc_hex(address, 2), encoding.enc_hex(register, 2), encoding.enc_bytes(data_bytes)], [])
 
-    def i2c_read(self) -> Result:
+    def i2c_read(self, address: int, register: int, length: int) -> Result:
         r"""Read.
 
         Wire: ``i\i\r``
 
-        Reads the number from the address
+        Reads data bytes from a register of an I2C device
+
+        ## Read
+
+Reads bytes from a register of an I2C device on the breakout bus (SDA 16 / SCL 17).
+
+### Usage
+```
+r 50 00 4
+```
+Reads 4 bytes starting at register 0x00 of the device at address 0x50.
+
+### Arguments
+- `address` - 7-bit device address in hex.
+- `register` - register index in hex.
+- `length` - number of bytes to read, decimal, 1 to 256.
+
+### Behavior
+- Returns the bytes read as hex. An empty reply with a failed status means no device acknowledged.
+- A length outside 1 to 256 answers Invalid.
+- Needs the FPGA power zone.
 
         Hex: Address, Hex Register, Dec Data Length to read Separated By Spaces
 
+        Args:
+            address: address (hex8).
+            register: register (hex8).
+            length: length (decS32).
+
         Returns:
-            Result: Ok(i2crepsone: bytes | bytearray) or Err(message).
+            Result: Ok(i2c_response: bytes | bytearray) or Err(message).
         """
-        return self._call("r", [], ["bytes"])
+        return self._call("r", [encoding.enc_hex(address, 2), encoding.enc_hex(register, 2), encoding.enc_int(length)], ["bytes"])
 
     def i2c_poll(self) -> Result:
         r"""Poll.
@@ -63,10 +108,26 @@ class I2C(MenuBase):
 
         Tests all addresses for I2C Response
 
+        ## Poll
+
+Probes every 7-bit address on the breakout bus (SDA 16 / SCL 17) and lists the ones that acknowledge.
+
+### Usage
+```
+p
+```
+
+### Returns
+- `count` - how many addresses acknowledged.
+- `addresses` - those addresses in hex, lowest first; absent when count is 0.
+
+### Behavior
+- Needs the FPGA power zone.
+
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(count: int, addresses: bytes | bytearray) or Err(message).
         """
-        return self._call("p", [], [])
+        return self._call("p", [], ["int", "bytes"])
 
     def i2c_slave_enable(self, address: int) -> Result:
         r"""I2C Slave Enable.

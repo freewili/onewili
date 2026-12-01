@@ -65,10 +65,11 @@ impl<'a> WasmDebug<'a> {
     }
 
     /// WASM Debug Memory Read. Reads up to 64 bytes of wasm linear memory (hex).. Wire: `s\w\r`
-    pub fn debug_mem_read(&mut self, addr: &str) -> Result<(), OwError> {
+    pub fn debug_mem_read(&mut self, addr: i32, len: i32) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
-        a.str(addr);
-        let _r = crate::transport::call(373 /* CMD_SCRIPTING_WASM_DEBUG_DEBUG_MEM_READ */, &a)?;
-        Ok(())
+        a.i32(addr);
+        a.i32(len);
+        let mut _r = crate::transport::call(373 /* CMD_SCRIPTING_WASM_DEBUG_DEBUG_MEM_READ */, &a)?;
+        Ok(_r.string())
     }
 }

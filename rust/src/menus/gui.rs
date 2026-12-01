@@ -68,11 +68,17 @@ impl<'a> Gui<'a> {
         Ok(())
     }
 
-    /// Read All Buttons. Sets the baud rate for I2C in Hz. Wire: `g\u`
-    pub fn read_all(&mut self) -> Result<(), OwError> {
+    /// Read All Buttons. Reads the five front-panel buttons: 1 while pressed. Wire: `g\u`
+    pub fn read_all(&mut self) -> Result<(bool, bool, bool, bool, bool), OwError> {
         let cmd = String::from("g\\u");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let gray = encoding::tok_bool(&mut toks)?;
+        let yellow = encoding::tok_bool(&mut toks)?;
+        let green = encoding::tok_bool(&mut toks)?;
+        let blue = encoding::tok_bool(&mut toks)?;
+        let red = encoding::tok_bool(&mut toks)?;
+        Ok((gray, yellow, green, blue, red))
     }
 
     /// Stream Buttons. Sends GPIO values as a specific rate to host. Wire: `g\o`

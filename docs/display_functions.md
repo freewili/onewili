@@ -54,21 +54,21 @@ Display Bootloader Version. Enters the display bootloader, reads its version, an
 
 Wire command: `h\v\v`
 
-Returns: none (Ok/Err only)
+Returns: version (string)
 
 ```python
 dev.hardware.display_functions.display_bl_version() -> Result
 ```
 ```c
-ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev);
+ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev, char* version, size_t version_cap);
 ```
 ```rust
-dev.hardware().display_functions().display_bl_version() -> Result<(), OwError>
+dev.hardware().display_functions().display_bl_version() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.hardware.display_functions.display_bl_version()   # check dev.ok
+dev.hardware.display_functions.display_bl_version()   # returns value; check dev.ok
 ```
 
 ## reset_display_cpu

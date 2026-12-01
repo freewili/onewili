@@ -19,9 +19,9 @@ class Linux(MenuBase):
         Not yet implemented; always reports failure
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(on: bool) or Err(message).
         """
-        return self._call("a", [], [])
+        return self._call("a", [], ["bool"])
 
     def open_shell(self) -> Result:
         r"""Open Shell.

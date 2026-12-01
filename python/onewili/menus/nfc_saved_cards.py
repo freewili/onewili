@@ -36,9 +36,9 @@ class NFCSavedCards(MenuBase):
             path: path (string).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("o", [encoding.enc_str(path)], [])
+        return self._call("o", [encoding.enc_str(path)], ["str"])
 
     def save_current_card(self, path: str) -> Result:
         r"""Save Current Card.
@@ -53,9 +53,9 @@ class NFCSavedCards(MenuBase):
             path: path (string).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("s", [encoding.enc_str(path)], [])
+        return self._call("s", [encoding.enc_str(path)], ["str"])
 
     def emulate_card(self, path: str) -> Result:
         r"""Play (Emulate) Card.
@@ -70,9 +70,9 @@ class NFCSavedCards(MenuBase):
             path: path (string).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("e", [encoding.enc_str(path)], [])
+        return self._call("e", [encoding.enc_str(path)], ["str"])
 
     def stop_emulation(self) -> Result:
         r"""Stop Emulation.

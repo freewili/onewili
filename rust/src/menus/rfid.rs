@@ -60,13 +60,15 @@ impl<'a> Rfid<'a> {
     }
 
     /// Saved Credentials. Save, list, load, slot or compare a credential on the SD card. Wire: `w\p\y`
-    pub fn save_credential(&mut self, verb: &str, name: &str, option: &str) -> Result<(), OwError> {
+    pub fn save_credential(&mut self, verb: &str, name: &str, option: &str) -> Result<String, OwError> {
         let mut cmd = String::from("w\\p\\y");
         encoding::push_str(&mut cmd, verb);
         encoding::push_str(&mut cmd, name);
         encoding::push_str(&mut cmd, option);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Wave Scope. Dump the RFID wave (FSK tone, PSK phase, ASK envelope) and save the frame to SD as CSV. Wire: `w\p\e`
@@ -179,21 +181,25 @@ impl<'a> Rfid<'a> {
     }
 
     /// Read All. Sweep ASK, then PSK, then FSK, and report the first format that decodes twice. Wire: `w\p\l`
-    pub fn read_all(&mut self, verb: &str, cycle: i32) -> Result<(), OwError> {
+    pub fn read_all(&mut self, verb: &str, cycle: i32) -> Result<String, OwError> {
         let mut cmd = String::from("w\\p\\l");
         encoding::push_str(&mut cmd, verb);
         encoding::push_int(&mut cmd, cycle as i64);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Emulate Tag. Emulate a credential to an external 125 kHz reader. Wire: `w\p\u`
-    pub fn emulate(&mut self, verb: &str, name: &str) -> Result<(), OwError> {
+    pub fn emulate(&mut self, verb: &str, name: &str) -> Result<String, OwError> {
         let mut cmd = String::from("w\\p\\u");
         encoding::push_str(&mut cmd, verb);
         encoding::push_str(&mut cmd, name);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 }
 

@@ -30,10 +30,12 @@ impl<'a> Logger<'a> {
     }
 
     /// Status. Prints the logger state, file format, trigger mode, output file names and event counters.. Wire: `r\i`
-    pub fn status(&mut self) -> Result<(), OwError> {
+    pub fn status(&mut self) -> Result<String, OwError> {
         let cmd = String::from("r\\i");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let status = encoding::rest_str(&mut toks);
+        Ok(status)
     }
 
     /// File Format. Output file format for the next capture: CSV text, RTIX binary, or both. Wire: `r\f`

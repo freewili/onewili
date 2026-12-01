@@ -288,21 +288,21 @@ Wire command: `w\p\y`
 | name | string |
 | option | string |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.rfid.save_credential(verb: str, name: str, option: str) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option);
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().rfid().save_credential(verb: &str, name: &str, option: &str) -> Result<(), OwError>
+dev.wireless().rfid().save_credential(verb: &str, name: &str, option: &str) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.rfid.save_credential(verb, name, option)   # check dev.ok
+dev.wireless.rfid.save_credential(verb, name, option)   # returns value; check dev.ok
 ```
 
 ## wave_scope
@@ -750,21 +750,21 @@ Wire command: `w\p\l`
 | verb | string |
 | cycle | dec |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.rfid.read_all(verb: str, cycle: int) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle);
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().rfid().read_all(verb: &str, cycle: i32) -> Result<(), OwError>
+dev.wireless().rfid().read_all(verb: &str, cycle: i32) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.rfid.read_all(verb, cycle)   # check dev.ok
+dev.wireless.rfid.read_all(verb, cycle)   # returns value; check dev.ok
 ```
 
 ## emulate
@@ -806,21 +806,21 @@ Wire command: `w\p\u`
 | verb | string |
 | name | string |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.rfid.emulate(verb: str, name: str) -> Result
 ```
 ```c
-ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name);
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().rfid().emulate(verb: &str, name: &str) -> Result<(), OwError>
+dev.wireless().rfid().emulate(verb: &str, name: &str) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.rfid.emulate(verb, name)   # check dev.ok
+dev.wireless.rfid.emulate(verb, name)   # returns value; check dev.ok
 ```
 
 ## Events

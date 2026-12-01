@@ -59,9 +59,9 @@ class IR(MenuBase):
         Transmits one frame per supported protocol and checks that the on-board receiver decodes each one back. Takes a few seconds and emits infrared.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("t", [], [])
+        return self._call("t", [], ["str"])
 
     def ir_list_dir(self, path: str) -> Result:
         r"""List IR Dir.
@@ -140,9 +140,9 @@ class IR(MenuBase):
         Reports the IR engine's carrier, repeat count, capture overruns and whether the \ir\ tree exists on the card.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("i", [], [])
+        return self._call("i", [], ["str"])
 
     def i_r_carrier(self, value: int) -> Result:
         r"""IR Carrier.

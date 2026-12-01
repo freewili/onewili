@@ -81,21 +81,21 @@ Status. Prints the logger state, file format, trigger mode, output file names an
 
 Wire command: `r\i`
 
-Returns: none (Ok/Err only)
+Returns: status (string)
 
 ```python
 dev.logger.status() -> Result
 ```
 ```c
-ow_status ow_logger_status(ow_device* dev);
+ow_status ow_logger_status(ow_device* dev, char* status, size_t status_cap);
 ```
 ```rust
-dev.logger().status() -> Result<(), OwError>
+dev.logger().status() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.logger.status()   # check dev.ok
+dev.logger.status()   # returns value; check dev.ok
 ```
 
 ## file_format

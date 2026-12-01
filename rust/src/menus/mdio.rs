@@ -9,10 +9,12 @@ pub struct Mdio<'a> {
 
 impl<'a> Mdio<'a> {
     /// SFP Poll. Polls for SFP Modules on the I2C bus. If any are found, return the PHY's temperature in Celsius and Signal Quality Indicator (SQI). Wire: `i\m\a`
-    pub fn mdio_poll_sfp(&mut self) -> Result<(), OwError> {
+    pub fn mdio_poll_sfp(&mut self) -> Result<String, OwError> {
         let cmd = String::from("i\\m\\a");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// SFP Read. Reads a value from a register on the specified device address. Wire: `i\m\b`
@@ -37,21 +39,25 @@ impl<'a> Mdio<'a> {
     }
 
     /// SFP Read-Modify-Write. Read-Modify-Writes a value to a register on the specified device address. '1' bits in the mask indicate an overwrite. Wire: `i\m\e`
-    pub fn mdiormwsfp(&mut self, device_address: u8, register_address: &[u8], mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError> {
+    pub fn mdiormwsfp(&mut self, device_address: u8, register_address: &[u8], mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError> {
         let mut cmd = String::from("i\\m\\e");
         encoding::push_hex(&mut cmd, device_address as u64, 2);
         encoding::push_bytes(&mut cmd, register_address);
         encoding::push_bytes(&mut cmd, mask_bytes);
         encoding::push_bytes(&mut cmd, data_bytes);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// PHY Address Poll. Polls all 32 possible PHY addresses. Test for a response from status register. Returns PHY addresses and clause compatibility. Wire: `i\m\y`
-    pub fn mdio_poll(&mut self) -> Result<(), OwError> {
+    pub fn mdio_poll(&mut self) -> Result<String, OwError> {
         let cmd = String::from("i\\m\\y");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Clause 22 Read. Reads a value from a register belonging to a Clause-22-Compatible-PHY. Wire: `i\m\g`
@@ -76,14 +82,16 @@ impl<'a> Mdio<'a> {
     }
 
     /// Clause 22 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Compatible-PHY. '1' bits in the mask indicate an overwrite. Wire: `i\m\j`
-    pub fn mdiormw22(&mut self, phy_address: u8, register_address: u8, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError> {
+    pub fn mdiormw22(&mut self, phy_address: u8, register_address: u8, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError> {
         let mut cmd = String::from("i\\m\\j");
         encoding::push_hex(&mut cmd, phy_address as u64, 2);
         encoding::push_hex(&mut cmd, register_address as u64, 2);
         encoding::push_bytes(&mut cmd, mask_bytes);
         encoding::push_bytes(&mut cmd, data_bytes);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Clause 45 Read. Reads a value from a register belonging to a Clause-45-Compatible-PHY. Wire: `i\m\k`
@@ -110,15 +118,17 @@ impl<'a> Mdio<'a> {
     }
 
     /// Clause 45 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Compatible-PHY. '1' bits in the mask indicate an overwrite. Wire: `i\m\m`
-    pub fn mdiormw45(&mut self, phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError> {
+    pub fn mdiormw45(&mut self, phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError> {
         let mut cmd = String::from("i\\m\\m");
         encoding::push_hex(&mut cmd, phy_address as u64, 2);
         encoding::push_hex(&mut cmd, mmd_address as u64, 2);
         encoding::push_hex(&mut cmd, register_address as u64, 4);
         encoding::push_bytes(&mut cmd, mask_bytes);
         encoding::push_bytes(&mut cmd, data_bytes);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Clause 22 Access to Clause 45 Read. Reads a value from a register belonging to a Clause-45-Emulation-Compatible-PHY. Wire: `i\m\n`
@@ -145,14 +155,16 @@ impl<'a> Mdio<'a> {
     }
 
     /// Clause 22 Access to Clause 45 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Emulation-Compatible-PHY. '1' bits in the mask indicate an overwrite. Wire: `i\m\p`
-    pub fn mdiormw_emu(&mut self, phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError> {
+    pub fn mdiormw_emu(&mut self, phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError> {
         let mut cmd = String::from("i\\m\\p");
         encoding::push_hex(&mut cmd, phy_address as u64, 2);
         encoding::push_hex(&mut cmd, mmd_address as u64, 2);
         encoding::push_hex(&mut cmd, register_address as u64, 4);
         encoding::push_bytes(&mut cmd, mask_bytes);
         encoding::push_bytes(&mut cmd, data_bytes);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 }

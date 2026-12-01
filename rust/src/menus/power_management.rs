@@ -10,17 +10,21 @@ pub struct PowerManagement<'a> {
 
 impl<'a> PowerManagement<'a> {
     /// List Zones. Lists all 17 power zones with their name and rail, then the three control lines (18-20).. Wire: `h\p\l`
-    pub fn list_zones(&mut self) -> Result<(), OwError> {
+    pub fn list_zones(&mut self) -> Result<String, OwError> {
         let cmd = String::from("h\\p\\l");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 
     /// Get Zones. Shows which power zones are currently on, then the reset state of the three control lines.. Wire: `h\p\g`
-    pub fn get_zones(&mut self) -> Result<(), OwError> {
+    pub fn get_zones(&mut self) -> Result<String, OwError> {
         let cmd = String::from("h\\p\\g");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 
     /// Set Zone. Switches one power zone on or off. Zone 9 is the board-manager LED, not a power rail; zones 18-20 are reset lines with their own commands.. Wire: `h\p\s`
@@ -41,10 +45,12 @@ impl<'a> PowerManagement<'a> {
     }
 
     /// Get Power State. Prints the most recent power telemetry sample.. Wire: `h\p\t`
-    pub fn get_power_state(&mut self) -> Result<(), OwError> {
+    pub fn get_power_state(&mut self) -> Result<String, OwError> {
         let cmd = String::from("h\\p\\t");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 
     /// Stream Power. Streams battery, charger and power-zone telemetry to the host at the given rate. 0 stops the stream.. Wire: `h\p\o`

@@ -254,21 +254,21 @@ Requires power zone 6 (FPGA). See [Errors](errors.md).
 
 Wire command: `s\b\c`
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.scripting.zoom_io.compile_test() -> Result
 ```
 ```c
-ow_status ow_scripting_zoom_io_compile_test(ow_device* dev);
+ow_status ow_scripting_zoom_io_compile_test(ow_device* dev, char* result, size_t result_cap);
 ```
 ```rust
-dev.scripting().zoom_io().compile_test() -> Result<(), OwError>
+dev.scripting().zoom_io().compile_test() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.scripting.zoom_io.compile_test()   # check dev.ok
+dev.scripting.zoom_io.compile_test()   # returns value; check dev.ok
 ```
 
 ## load

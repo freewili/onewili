@@ -10,21 +10,21 @@ Requires power zone 6 (FPGA). See [Errors](errors.md).
 
 Wire command: `i\m\a`
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdio_poll_sfp() -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev);
+ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdio_poll_sfp() -> Result<(), OwError>
+dev.io().mdio().mdio_poll_sfp() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdio_poll_sfp()   # check dev.ok
+dev.io.mdio.mdio_poll_sfp()   # returns value; check dev.ok
 ```
 
 ## mdio_read_sfp
@@ -103,21 +103,21 @@ Wire command: `i\m\e`
 | mask_bytes | hexbytes |
 | data_bytes | hexbytes |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdiormwsfp(device_address: int, register_address: bytes | bytearray, mask_bytes: bytes | bytearray, data_bytes: bytes | bytearray) -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdiormwsfp(device_address: u8, register_address: &[u8], mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError>
+dev.io().mdio().mdiormwsfp(device_address: u8, register_address: &[u8], mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdiormwsfp(device_address, register_address, mask_bytes, data_bytes)   # check dev.ok
+dev.io.mdio.mdiormwsfp(device_address, register_address, mask_bytes, data_bytes)   # returns value; check dev.ok
 ```
 
 ## mdio_poll
@@ -128,21 +128,21 @@ Requires power zone 6 (FPGA). See [Errors](errors.md).
 
 Wire command: `i\m\y`
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdio_poll() -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdio_poll(ow_device* dev);
+ow_status ow_io_mdio_mdio_poll(ow_device* dev, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdio_poll() -> Result<(), OwError>
+dev.io().mdio().mdio_poll() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdio_poll()   # check dev.ok
+dev.io.mdio.mdio_poll()   # returns value; check dev.ok
 ```
 
 ## mdio_read22
@@ -221,21 +221,21 @@ Wire command: `i\m\j`
 | mask_bytes | hexbytes |
 | data_bytes | hexbytes |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdiormw22(phy_address: int, register_address: int, mask_bytes: bytes | bytearray, data_bytes: bytes | bytearray) -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdiormw22(phy_address: u8, register_address: u8, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError>
+dev.io().mdio().mdiormw22(phy_address: u8, register_address: u8, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdiormw22(phy_address, register_address, mask_bytes, data_bytes)   # check dev.ok
+dev.io.mdio.mdiormw22(phy_address, register_address, mask_bytes, data_bytes)   # returns value; check dev.ok
 ```
 
 ## mdio_read45
@@ -317,21 +317,21 @@ Wire command: `i\m\m`
 | mask_bytes | hexbytes |
 | data_bytes | hexbytes |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdiormw45(phy_address: int, mmd_address: int, register_address: int, mask_bytes: bytes | bytearray, data_bytes: bytes | bytearray) -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdiormw45(phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError>
+dev.io().mdio().mdiormw45(phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdiormw45(phy_address, mmd_address, register_address, mask_bytes, data_bytes)   # check dev.ok
+dev.io.mdio.mdiormw45(phy_address, mmd_address, register_address, mask_bytes, data_bytes)   # returns value; check dev.ok
 ```
 
 ## mdio_read_emu
@@ -413,19 +413,19 @@ Wire command: `i\m\p`
 | mask_bytes | hexbytes |
 | data_bytes | hexbytes |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.io.mdio.mdiormw_emu(phy_address: int, mmd_address: int, register_address: int, mask_bytes: bytes | bytearray, data_bytes: bytes | bytearray) -> Result
 ```
 ```c
-ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 ```
 ```rust
-dev.io().mdio().mdiormw_emu(phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<(), OwError>
+dev.io().mdio().mdiormw_emu(phy_address: u8, mmd_address: u8, register_address: u32, mask_bytes: &[u8], data_bytes: &[u8]) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.mdio.mdiormw_emu(phy_address, mmd_address, register_address, mask_bytes, data_bytes)   # check dev.ok
+dev.io.mdio.mdiormw_emu(phy_address, mmd_address, register_address, mask_bytes, data_bytes)   # returns value; check dev.ok
 ```

@@ -226,9 +226,9 @@ u 1 300 04
         Compiles built-in ZoomIO milestone program and launches it on core1 as RISC-V
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("c", [], [])
+        return self._call("c", [], ["str"])
 
     def load(self, path: str) -> Result:
         r"""Load ZoomIO.

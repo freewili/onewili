@@ -183,21 +183,22 @@ Wire command: `s\w\r`
 
 | Arg | Wire type |
 |---|---|
-| addr | string |
+| addr | decU32 |
+| len | decS32 |
 
-Returns: none (Ok/Err only)
+Returns: data (string)
 
 ```python
-dev.scripting.wasm_debug.debug_mem_read(addr: str) -> Result
+dev.scripting.wasm_debug.debug_mem_read(addr: int, len: int) -> Result
 ```
 ```c
-ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, const char* addr);
+ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, int32_t addr, int32_t len, char* data, size_t data_cap);
 ```
 ```rust
-dev.scripting().wasm_debug().debug_mem_read(addr: &str) -> Result<(), OwError>
+dev.scripting().wasm_debug().debug_mem_read(addr: i32, len: i32) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.scripting.wasm_debug.debug_mem_read(addr)   # check dev.ok
+dev.scripting.wasm_debug.debug_mem_read(addr, len)   # returns value; check dev.ok
 ```

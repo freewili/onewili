@@ -26,9 +26,9 @@ class PowerManagement(MenuBase):
         Lists all 17 power zones with their name and rail, then the three control lines (18-20).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("l", [], [])
+        return self._call("l", [], ["str"])
 
     def get_zones(self) -> Result:
         r"""Get Zones.
@@ -38,9 +38,9 @@ class PowerManagement(MenuBase):
         Shows which power zones are currently on, then the reset state of the three control lines.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("g", [], [])
+        return self._call("g", [], ["str"])
 
     def set_zone(self, zone: int, on: int) -> Result:
         r"""Set Zone.
@@ -85,9 +85,9 @@ class PowerManagement(MenuBase):
         Prints the most recent power telemetry sample.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("t", [], [])
+        return self._call("t", [], ["str"])
 
     def enable_power_stream(self, stream_rate_ms: int) -> Result:
         r"""Stream Power.

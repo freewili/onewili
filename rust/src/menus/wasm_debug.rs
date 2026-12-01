@@ -61,10 +61,13 @@ impl<'a> WasmDebug<'a> {
     }
 
     /// WASM Debug Memory Read. Reads up to 64 bytes of wasm linear memory (hex).. Wire: `s\w\r`
-    pub fn debug_mem_read(&mut self, addr: &str) -> Result<(), OwError> {
+    pub fn debug_mem_read(&mut self, addr: i32, len: i32) -> Result<String, OwError> {
         let mut cmd = String::from("s\\w\\r");
-        encoding::push_str(&mut cmd, addr);
-        self.t.call(&cmd)?;
-        Ok(())
+        encoding::push_int(&mut cmd, addr as i64);
+        encoding::push_int(&mut cmd, len as i64);
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let data = encoding::rest_str(&mut toks);
+        Ok(data)
     }
 }

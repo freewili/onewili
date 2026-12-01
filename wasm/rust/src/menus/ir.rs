@@ -29,10 +29,10 @@ impl<'a> Ir<'a> {
     }
 
     /// IR Self Test. Transmits one frame per supported protocol and checks that the on-board receiver decodes each one back. Takes a few seconds and emits infrared.. Wire: `w\i\t`
-    pub fn ir_self_test(&mut self) -> Result<(), OwError> {
+    pub fn ir_self_test(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(478 /* CMD_WIRELESS_IR_IR_SELF_TEST */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(478 /* CMD_WIRELESS_IR_IR_SELF_TEST */, &a)?;
+        Ok(_r.string())
     }
 
     /// List IR Dir. Lists the directories and .ir files on the SD card, directories first. Empty path lists \ir\.. Wire: `w\i\l`
@@ -69,10 +69,10 @@ impl<'a> Ir<'a> {
     }
 
     /// IR Status. Reports the IR engine's carrier, repeat count, capture overruns and whether the \ir\ tree exists on the card.. Wire: `w\i\i`
-    pub fn ir_status(&mut self) -> Result<(), OwError> {
+    pub fn ir_status(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(483 /* CMD_WIRELESS_IR_IR_STATUS */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(483 /* CMD_WIRELESS_IR_IR_STATUS */, &a)?;
+        Ok(_r.string())
     }
 
     /// IR Carrier. Default transmit carrier frequency. Only these four are legal; a .ir raw entry with its own frequency line overrides this for that entry.. Wire: `w\i\f`

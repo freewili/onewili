@@ -48,10 +48,10 @@ impl<'a> ZoomIo<'a> {
     }
 
     /// Compile test. Compiles built-in ZoomIO milestone program and launches it on core1 as RISC-V. Wire: `s\b\c`
-    pub fn compile_test(&mut self) -> Result<(), OwError> {
+    pub fn compile_test(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(363 /* CMD_SCRIPTING_ZOOM_IO_COMPILE_TEST */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(363 /* CMD_SCRIPTING_ZOOM_IO_COMPILE_TEST */, &a)?;
+        Ok(_r.string())
     }
 
     /// Load ZoomIO. Compile and load a ZoomIO program without starting it, so its input FIFO can be written before Run. Wire: `s\b\l`

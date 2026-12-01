@@ -8,21 +8,21 @@ List Zones. Lists all 17 power zones with their name and rail, then the three co
 
 Wire command: `h\p\l`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.hardware.power_management.list_zones() -> Result
 ```
 ```c
-ow_status ow_hardware_power_management_list_zones(ow_device* dev);
+ow_status ow_hardware_power_management_list_zones(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.hardware().power_management().list_zones() -> Result<(), OwError>
+dev.hardware().power_management().list_zones() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.hardware.power_management.list_zones()   # check dev.ok
+dev.hardware.power_management.list_zones()   # returns value; check dev.ok
 ```
 
 ## get_zones
@@ -31,21 +31,21 @@ Get Zones. Shows which power zones are currently on, then the reset state of the
 
 Wire command: `h\p\g`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.hardware.power_management.get_zones() -> Result
 ```
 ```c
-ow_status ow_hardware_power_management_get_zones(ow_device* dev);
+ow_status ow_hardware_power_management_get_zones(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.hardware().power_management().get_zones() -> Result<(), OwError>
+dev.hardware().power_management().get_zones() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.hardware.power_management.get_zones()   # check dev.ok
+dev.hardware.power_management.get_zones()   # returns value; check dev.ok
 ```
 
 ## set_zone
@@ -109,21 +109,21 @@ Get Power State. Prints the most recent power telemetry sample.
 
 Wire command: `h\p\t`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.hardware.power_management.get_power_state() -> Result
 ```
 ```c
-ow_status ow_hardware_power_management_get_power_state(ow_device* dev);
+ow_status ow_hardware_power_management_get_power_state(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.hardware().power_management().get_power_state() -> Result<(), OwError>
+dev.hardware().power_management().get_power_state() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.hardware.power_management.get_power_state()   # check dev.ok
+dev.hardware.power_management.get_power_state()   # returns value; check dev.ok
 ```
 
 ## enable_power_stream

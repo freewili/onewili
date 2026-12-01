@@ -34,10 +34,10 @@ impl<'a> Logger<'a> {
     }
 
     /// Status. Prints the logger state, file format, trigger mode, output file names and event counters.. Wire: `r\i`
-    pub fn status(&mut self) -> Result<(), OwError> {
+    pub fn status(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(456 /* CMD_LOGGER_STATUS */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(456 /* CMD_LOGGER_STATUS */, &a)?;
+        Ok(_r.string())
     }
 
     /// File Format. Output file format for the next capture: CSV text, RTIX binary, or both. Wire: `r\f`

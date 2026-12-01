@@ -17,7 +17,7 @@ impl<'a> I2c<'a> {
         super::i2c_settings::I2cSettings { t: self.t }
     }
 
-    /// Write. Writes data to a specific I2C Address. Wire: `i\i\w`
+    /// Write. Writes data bytes to a register of an I2C device. Wire: `i\i\w`
     pub fn i2c_write(&mut self, address: u8, register: u8, data_bytes: &[u8]) -> Result<(), OwError> {
         let mut a = crate::transport::Args::new();
         a.u8(address);
@@ -27,18 +27,21 @@ impl<'a> I2c<'a> {
         Ok(())
     }
 
-    /// Read. Reads the number from the address. Wire: `i\i\r`
-    pub fn i2c_read(&mut self) -> Result<Vec<u8>, OwError> {
-        let a = crate::transport::Args::new();
+    /// Read. Reads data bytes from a register of an I2C device. Wire: `i\i\r`
+    pub fn i2c_read(&mut self, address: u8, register: u8, length: i32) -> Result<Vec<u8>, OwError> {
+        let mut a = crate::transport::Args::new();
+        a.u8(address);
+        a.u8(register);
+        a.i32(length);
         let mut _r = crate::transport::call(48 /* CMD_IO_I2C_I2C_READ */, &a)?;
         Ok(_r.bytes())
     }
 
     /// Poll. Tests all addresses for I2C Response. Wire: `i\i\p`
-    pub fn i2c_poll(&mut self) -> Result<(), OwError> {
+    pub fn i2c_poll(&mut self) -> Result<(i32, Vec<u8>), OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(49 /* CMD_IO_I2C_I2C_POLL */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(49 /* CMD_IO_I2C_I2C_POLL */, &a)?;
+        Ok((_r.i32(), _r.bytes()))
     }
 
     /// I2C Slave Enable. Enables I2C slave mode at the given 7-bit address; 0 disables. Wire: `i\i\e`

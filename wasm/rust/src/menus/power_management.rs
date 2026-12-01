@@ -14,17 +14,17 @@ pub struct PowerManagement<'a> {
 
 impl<'a> PowerManagement<'a> {
     /// List Zones. Lists all 17 power zones with their name and rail, then the three control lines (18-20).. Wire: `h\p\l`
-    pub fn list_zones(&mut self) -> Result<(), OwError> {
+    pub fn list_zones(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(305 /* CMD_HARDWARE_POWER_MANAGEMENT_LIST_ZONES */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(305 /* CMD_HARDWARE_POWER_MANAGEMENT_LIST_ZONES */, &a)?;
+        Ok(_r.string())
     }
 
     /// Get Zones. Shows which power zones are currently on, then the reset state of the three control lines.. Wire: `h\p\g`
-    pub fn get_zones(&mut self) -> Result<(), OwError> {
+    pub fn get_zones(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(306 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_ZONES */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(306 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_ZONES */, &a)?;
+        Ok(_r.string())
     }
 
     /// Set Zone. Switches one power zone on or off. Zone 9 is the board-manager LED, not a power rail; zones 18-20 are reset lines with their own commands.. Wire: `h\p\s`
@@ -45,10 +45,10 @@ impl<'a> PowerManagement<'a> {
     }
 
     /// Get Power State. Prints the most recent power telemetry sample.. Wire: `h\p\t`
-    pub fn get_power_state(&mut self) -> Result<(), OwError> {
+    pub fn get_power_state(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(309 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_POWER_STATE */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(309 /* CMD_HARDWARE_POWER_MANAGEMENT_GET_POWER_STATE */, &a)?;
+        Ok(_r.string())
     }
 
     /// Stream Power. Streams battery, charger and power-zone telemetry to the host at the given rate. 0 stops the stream.. Wire: `h\p\o`

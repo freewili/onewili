@@ -270,25 +270,25 @@ dev.gui.show_text(texttodisplay)   # check dev.ok
 
 ## read_all
 
-Read All Buttons. Sets the baud rate for I2C in Hz
+Read All Buttons. Reads the five front-panel buttons: 1 while pressed
 
 Wire command: `g\u`
 
-Returns: none (Ok/Err only)
+Returns: gray (bool), yellow (bool), green (bool), blue (bool), red (bool)
 
 ```python
 dev.gui.read_all() -> Result
 ```
 ```c
-ow_status ow_gui_read_all(ow_device* dev);
+ow_status ow_gui_read_all(ow_device* dev, bool* gray, bool* yellow, bool* green, bool* blue, bool* red);
 ```
 ```rust
-dev.gui().read_all() -> Result<(), OwError>
+dev.gui().read_all() -> Result<(bool, bool, bool, bool, bool), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.gui.read_all()   # check dev.ok
+dev.gui.read_all()   # returns value; check dev.ok
 ```
 
 ## stream_io

@@ -62,21 +62,21 @@ IR Self Test. Transmits one frame per supported protocol and checks that the on-
 
 Wire command: `w\i\t`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.wireless.ir.ir_self_test() -> Result
 ```
 ```c
-ow_status ow_wireless_ir_ir_self_test(ow_device* dev);
+ow_status ow_wireless_ir_ir_self_test(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.wireless().ir().ir_self_test() -> Result<(), OwError>
+dev.wireless().ir().ir_self_test() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.ir.ir_self_test()   # check dev.ok
+dev.wireless.ir.ir_self_test()   # returns value; check dev.ok
 ```
 
 ## ir_list_dir
@@ -194,21 +194,21 @@ IR Status. Reports the IR engine's carrier, repeat count, capture overruns and w
 
 Wire command: `w\i\i`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.wireless.ir.ir_status() -> Result
 ```
 ```c
-ow_status ow_wireless_ir_ir_status(ow_device* dev);
+ow_status ow_wireless_ir_ir_status(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.wireless().ir().ir_status() -> Result<(), OwError>
+dev.wireless().ir().ir_status() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.ir.ir_status()   # check dev.ok
+dev.wireless.ir.ir_status()   # returns value; check dev.ok
 ```
 
 ## i_r_carrier

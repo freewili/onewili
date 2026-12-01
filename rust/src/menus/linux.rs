@@ -9,10 +9,12 @@ pub struct Linux<'a> {
 
 impl<'a> Linux<'a> {
     /// Enable Linux CPU. Not yet implemented; always reports failure. Wire: `l\a`
-    pub fn enable_linux_cpu(&mut self) -> Result<(), OwError> {
+    pub fn enable_linux_cpu(&mut self) -> Result<bool, OwError> {
         let cmd = String::from("l\\a");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let on = encoding::tok_bool(&mut toks)?;
+        Ok(on)
     }
 
     /// Open Shell. Wire: `l\b`

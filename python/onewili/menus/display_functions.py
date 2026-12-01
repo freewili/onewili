@@ -49,9 +49,9 @@ class DisplayFunctions(MenuBase):
         Query the display CPU bootloader
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(version: str) or Err(message).
         """
-        return self._call("v", [], [])
+        return self._call("v", [], ["str"])
 
     def reset_display_cpu(self) -> Result:
         r"""Reset Display CPU.

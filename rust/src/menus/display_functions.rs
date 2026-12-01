@@ -23,10 +23,12 @@ impl<'a> DisplayFunctions<'a> {
     }
 
     /// Display Bootloader Version. Enters the display bootloader, reads its version, and releases the link without transferring anything.. Wire: `h\v\v`
-    pub fn display_bl_version(&mut self) -> Result<(), OwError> {
+    pub fn display_bl_version(&mut self) -> Result<String, OwError> {
         let cmd = String::from("h\\v\\v");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let version = encoding::rest_str(&mut toks);
+        Ok(version)
     }
 
     /// Reset Display CPU. Pulses the display processor reset so it cold-boots its flash image.. Wire: `h\v\x`

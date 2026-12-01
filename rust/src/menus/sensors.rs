@@ -41,10 +41,12 @@ impl<'a> Sensors<'a> {
     }
 
     /// Get Sensors. Prints the most recent sample from each of the four sensor groups.. Wire: `i\s\g`
-    pub fn get_sensors(&mut self) -> Result<(), OwError> {
+    pub fn get_sensors(&mut self) -> Result<String, OwError> {
         let cmd = String::from("i\\s\\g");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 }
 
