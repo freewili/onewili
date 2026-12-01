@@ -2306,7 +2306,7 @@ ow_status ow_apps_launch_app(ow_device* dev, int32_t app_id);
 /* Run App. Runs /apps/<filename> on the display processor. The destination is inferred by reading the image, not the name: a UF2 whose blocks target SRAM is staged in RAM and launched; one targeting the PSRAM window (0x11000000) is staged into PSRAM through the loader stub and launched; anything else is written to flash. RAM and PSRAM launches leave flash untouched. A flash load takes 30-60 seconds with the screen blank..  Wire: a\r */
 ow_status ow_apps_run_app(ow_device* dev, const char* filename);
 
-/* Enable Linux CPU. Not yet implemented; always reports failure.  Wire: l\a */
+/* Enable Linux CPU. Toggles the Linux CPU power and reports the new state.  Wire: l\a */
 ow_status ow_linux_enable_linux_cpu(ow_device* dev, bool* on);
 
 /* Open Shell.  Wire: l\b */

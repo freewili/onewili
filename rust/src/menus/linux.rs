@@ -8,7 +8,7 @@ pub struct Linux<'a> {
 }
 
 impl<'a> Linux<'a> {
-    /// Enable Linux CPU. Not yet implemented; always reports failure. Wire: `l\a`
+    /// Enable Linux CPU. Toggles the Linux CPU power and reports the new state. Wire: `l\a`
     pub fn enable_linux_cpu(&mut self) -> Result<bool, OwError> {
         let cmd = String::from("l\\a");
         let resp = self.t.call(&cmd)?;
