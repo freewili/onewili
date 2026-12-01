@@ -35,21 +35,21 @@ Save Current. Saves the current Wili project to its source path.
 
 Wire command: `s\f\s`
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.scripting.wili_files.wili_save() -> Result
 ```
 ```c
-ow_status ow_scripting_wili_files_wili_save(ow_device* dev);
+ow_status ow_scripting_wili_files_wili_save(ow_device* dev, char* result, size_t result_cap);
 ```
 ```rust
-dev.scripting().wili_files().wili_save() -> Result<(), OwError>
+dev.scripting().wili_files().wili_save() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.scripting.wili_files.wili_save()   # check dev.ok
+dev.scripting.wili_files.wili_save()   # returns value; check dev.ok
 ```
 
 ## wili_reset

@@ -44,10 +44,12 @@ impl<'a> ZoomIo<'a> {
     }
 
     /// Compile test. Compiles built-in ZoomIO milestone program and launches it on core1 as RISC-V. Wire: `s\b\c`
-    pub fn compile_test(&mut self) -> Result<(), OwError> {
+    pub fn compile_test(&mut self) -> Result<String, OwError> {
         let cmd = String::from("s\\b\\c");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Load ZoomIO. Compile and load a ZoomIO program without starting it, so its input FIFO can be written before Run. Wire: `s\b\l`

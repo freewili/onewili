@@ -110,7 +110,7 @@ class WasmDebug(MenuBase):
         """
         return self._call("i", [], [])
 
-    def debug_mem_read(self, addr: str) -> Result:
+    def debug_mem_read(self, addr: int, len: int) -> Result:
         r"""WASM Debug Memory Read.
 
         Wire: ``s\w\r``
@@ -120,9 +120,10 @@ class WasmDebug(MenuBase):
         addr len
 
         Args:
-            addr: addr (string).
+            addr: addr (decU32).
+            len: len (decS32).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(data: str) or Err(message).
         """
-        return self._call("r", [encoding.enc_str(addr)], [])
+        return self._call("r", [encoding.enc_int(addr), encoding.enc_int(len)], ["str"])

@@ -706,14 +706,15 @@ ow_status ow_io_uart_settings_module(ow_device* dev, int32_t value)
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev)
+ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\m\\a")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -746,7 +747,7 @@ ow_status ow_io_mdio_mdio_write_sfp(ow_device* dev, uint8_t device_address, cons
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -757,18 +758,20 @@ ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const ui
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, mask_bytes, mask_bytes_len)) != OW_OK) return r;
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdio_poll(ow_device* dev)
+ow_status ow_io_mdio_mdio_poll(ow_device* dev, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\m\\y")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -801,7 +804,7 @@ ow_status ow_io_mdio_mdio_write22(ow_device* dev, uint8_t phy_address, uint8_t r
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -812,7 +815,8 @@ ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t regi
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, mask_bytes, mask_bytes_len)) != OW_OK) return r;
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -847,7 +851,7 @@ ow_status ow_io_mdio_mdio_write45(ow_device* dev, uint8_t phy_address, uint8_t m
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -859,7 +863,8 @@ ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, mask_bytes, mask_bytes_len)) != OW_OK) return r;
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -894,7 +899,7 @@ ow_status ow_io_mdio_mdio_write_emu(ow_device* dev, uint8_t phy_address, uint8_t
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -906,7 +911,8 @@ ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mm
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, mask_bytes, mask_bytes_len)) != OW_OK) return r;
     if ((r = ow__cat_bytes(cmd, sizeof cmd, &pos, data_bytes, data_bytes_len)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -958,14 +964,15 @@ ow_status ow_io_sensors_enable_orientation_stream(ow_device* dev, int32_t stream
     return OW_OK;
 }
 
-ow_status ow_io_sensors_get_sensors(ow_device* dev)
+ow_status ow_io_sensors_get_sensors(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\s\\g")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -983,26 +990,32 @@ ow_status ow_io_i2c_i2c_write(ow_device* dev, uint8_t address, uint8_t register_
     return OW_OK;
 }
 
-ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t* i2crepsone, size_t i2crepsone_cap, size_t* i2crepsone_len)
+ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t address, uint8_t register_, int32_t length, uint8_t* i2c_response, size_t i2c_response_cap, size_t* i2c_response_len)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\i\\r")) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)address, 2)) != OW_OK) return r;
+    if ((r = ow__cat_hex(cmd, sizeof cmd, &pos, (unsigned long)register_, 2)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)length)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
     char* cur = resp;
-    if ((r = ow__rest_bytes(&cur, i2crepsone, i2crepsone_cap, i2crepsone_len)) != OW_OK) return r;
+    if ((r = ow__rest_bytes(&cur, i2c_response, i2c_response_cap, i2c_response_len)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_io_i2c_i2c_poll(ow_device* dev)
+ow_status ow_io_i2c_i2c_poll(ow_device* dev, int32_t* count, uint8_t* addresses, size_t addresses_cap, size_t* addresses_len)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "i\\i\\p")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (count) *count = (int32_t)v; }
+    if ((r = ow__rest_bytes(&cur, addresses, addresses_cap, addresses_len)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -3564,14 +3577,24 @@ ow_status ow_gui_show_text(ow_device* dev, const char* texttodisplay)
     return OW_OK;
 }
 
-ow_status ow_gui_read_all(ow_device* dev)
+ow_status ow_gui_read_all(ow_device* dev, bool* gray, bool* yellow, bool* green, bool* blue, bool* red)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "g\\u")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (gray) *gray = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (yellow) *yellow = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (green) *green = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (blue) *blue = (v != 0); }
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (red) *red = (v != 0); }
     return OW_OK;
 }
 
@@ -6624,25 +6647,27 @@ ow_status ow_hardware_file_system_cancel_file_transfer(ow_device* dev, uint32_t 
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_list_zones(ow_device* dev)
+ow_status ow_hardware_power_management_list_zones(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\l")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_get_zones(ow_device* dev)
+ow_status ow_hardware_power_management_get_zones(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\g")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -6671,14 +6696,15 @@ ow_status ow_hardware_power_management_set_zone_mask(ow_device* dev, int32_t mas
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_get_power_state(ow_device* dev)
+ow_status ow_hardware_power_management_get_power_state(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\p\\t")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -6953,14 +6979,15 @@ ow_status ow_hardware_display_functions_restore_display_firmware(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev)
+ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev, char* version, size_t version_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "h\\v\\v")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, version, version_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -7092,7 +7119,7 @@ ow_status ow_wireless_nfc_saved_cards_list_saved_cards(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -7100,11 +7127,12 @@ ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\n\\s\\o")) != OW_OK) return r;
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -7112,11 +7140,12 @@ ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const ch
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\n\\s\\s")) != OW_OK) return r;
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -7124,7 +7153,8 @@ ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* p
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\n\\s\\e")) != OW_OK) return r;
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, path)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -7934,14 +7964,15 @@ ow_status ow_wireless_ir_send_ir_data(ow_device* dev, int32_t ir_code)
     return OW_OK;
 }
 
-ow_status ow_wireless_ir_ir_self_test(ow_device* dev)
+ow_status ow_wireless_ir_ir_self_test(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\i\\t")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -7994,14 +8025,15 @@ ow_status ow_wireless_ir_ir_save_capture(ow_device* dev, const char* name)
     return OW_OK;
 }
 
-ow_status ow_wireless_ir_ir_status(ow_device* dev)
+ow_status ow_wireless_ir_ir_status(ow_device* dev, char* report, size_t report_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "w\\i\\i")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, report, report_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -8475,7 +8507,7 @@ ow_status ow_wireless_rfid_clear_stats(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option)
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -8485,7 +8517,8 @@ ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, con
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, name)) != OW_OK) return r;
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, option)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -8656,7 +8689,7 @@ ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* 
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle)
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -8665,11 +8698,12 @@ ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cy
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
     if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)cycle)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name)
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
@@ -8678,7 +8712,8 @@ ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char*
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, verb)) != OW_OK) return r;
     if ((r = ow__cat_str(cmd, sizeof cmd, &pos, name)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -8806,14 +8841,15 @@ ow_status ow_scripting_wili_files_wili_load(ow_device* dev, const char* filepath
     return OW_OK;
 }
 
-ow_status ow_scripting_wili_files_wili_save(ow_device* dev)
+ow_status ow_scripting_wili_files_wili_save(ow_device* dev, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\f\\s")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -8902,14 +8938,15 @@ ow_status ow_scripting_zoom_io_enable_schedule_table(ow_device* dev, int32_t num
     return OW_OK;
 }
 
-ow_status ow_scripting_zoom_io_compile_test(ow_device* dev)
+ow_status ow_scripting_zoom_io_compile_test(ow_device* dev, char* result, size_t result_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\b\\c")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, result, result_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -9079,15 +9116,17 @@ ow_status ow_scripting_wasm_debug_debug_locals(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, const char* addr)
+ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, int32_t addr, int32_t len, char* data, size_t data_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "s\\w\\r")) != OW_OK) return r;
-    if ((r = ow__cat_str(cmd, sizeof cmd, &pos, addr)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)addr)) != OW_OK) return r;
+    if ((r = ow__cat_int(cmd, sizeof cmd, &pos, (long)len)) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, data, data_cap)) != OW_OK) return r;
     return OW_OK;
 }
 
@@ -9194,14 +9233,16 @@ ow_status ow_apps_run_app(ow_device* dev, const char* filename)
     return OW_OK;
 }
 
-ow_status ow_linux_enable_linux_cpu(ow_device* dev)
+ow_status ow_linux_enable_linux_cpu(ow_device* dev, bool* on)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "l\\a")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    { long v; if ((r = ow__tok_long(&cur, &v, 10)) != OW_OK) return r;
+      if (on) *on = (v != 0); }
     return OW_OK;
 }
 
@@ -9323,14 +9364,15 @@ ow_status ow_logger_trigger(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_logger_status(ow_device* dev)
+ow_status ow_logger_status(ow_device* dev, char* status, size_t status_cap)
 {
     char cmd[OW_CMD_MAX]; size_t pos = 0;
     char resp[OW_RESP_MAX];
     ow_status r;
     if ((r = ow__cat(cmd, sizeof cmd, &pos, "r\\i")) != OW_OK) return r;
     if ((r = ow__call(dev, cmd, resp, sizeof resp)) != OW_OK) return r;
-    (void)resp;
+    char* cur = resp;
+    if ((r = ow__rest_str(&cur, status, status_cap)) != OW_OK) return r;
     return OW_OK;
 }
 

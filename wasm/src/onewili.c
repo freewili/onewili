@@ -302,13 +302,15 @@ ow_status ow_io_uart_settings_module(ow_device* dev, int32_t value)
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev)
+ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIO_POLL_SFP, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -339,7 +341,7 @@ ow_status ow_io_mdio_mdio_write_sfp(ow_device* dev, uint8_t device_address, cons
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -350,16 +352,20 @@ ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const ui
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIORMWSFP, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdio_poll(ow_device* dev)
+ow_status ow_io_mdio_mdio_poll(ow_device* dev, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIO_POLL, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -390,7 +396,7 @@ ow_status ow_io_mdio_mdio_write22(ow_device* dev, uint8_t phy_address, uint8_t r
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -401,6 +407,8 @@ ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t regi
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIORMW22, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -433,7 +441,7 @@ ow_status ow_io_mdio_mdio_write45(ow_device* dev, uint8_t phy_address, uint8_t m
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -445,6 +453,8 @@ ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIORMW45, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -477,7 +487,7 @@ ow_status ow_io_mdio_mdio_write_emu(ow_device* dev, uint8_t phy_address, uint8_t
     return OW_OK;
 }
 
-ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len)
+ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -489,6 +499,8 @@ ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mm
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_MDIO_MDIORMW_EMU, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -536,13 +548,15 @@ ow_status ow_io_sensors_enable_orientation_stream(ow_device* dev, int32_t stream
     return OW_OK;
 }
 
-ow_status ow_io_sensors_get_sensors(ow_device* dev)
+ow_status ow_io_sensors_get_sensors(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_SENSORS_GET_SENSORS, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
@@ -559,25 +573,31 @@ ow_status ow_io_i2c_i2c_write(ow_device* dev, uint8_t address, uint8_t register_
     return OW_OK;
 }
 
-ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t* i2crepsone, size_t i2crepsone_cap, size_t* i2crepsone_len)
+ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t address, uint8_t register_, int32_t length, uint8_t* i2c_response, size_t i2c_response_cap, size_t* i2c_response_len)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
+    ao = ow__pack_u8(args, ao, address);
+    ao = ow__pack_u8(args, ao, register_);
+    ao = ow__pack_i32(args, ao, length);
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_I2C_I2C_READ, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
     int ro = 0;
-    ow__take_bytes(ret, &ro, i2crepsone, (int)i2crepsone_cap, (int*)i2crepsone_len);
+    ow__take_bytes(ret, &ro, i2c_response, (int)i2c_response_cap, (int*)i2c_response_len);
     return OW_OK;
 }
 
-ow_status ow_io_i2c_i2c_poll(ow_device* dev)
+ow_status ow_io_i2c_i2c_poll(ow_device* dev, int32_t* count, uint8_t* addresses, size_t addresses_cap, size_t* addresses_len)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_IO_I2C_I2C_POLL, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    if (count) *count = ow__take_i32(ret, &ro); else ow__take_i32(ret, &ro);
+    ow__take_bytes(ret, &ro, addresses, (int)addresses_cap, (int*)addresses_len);
     return OW_OK;
 }
 
@@ -1278,13 +1298,19 @@ ow_status ow_gui_show_text(ow_device* dev, const char* texttodisplay)
     return OW_OK;
 }
 
-ow_status ow_gui_read_all(ow_device* dev)
+ow_status ow_gui_read_all(ow_device* dev, bool* gray, bool* yellow, bool* green, bool* blue, bool* red)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_GUI_READ_ALL, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    if (gray) *gray = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
+    if (yellow) *yellow = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
+    if (green) *green = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
+    if (blue) *blue = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
+    if (red) *red = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
     return OW_OK;
 }
 
@@ -3528,23 +3554,27 @@ ow_status ow_hardware_file_system_set_sd_card_host(ow_device* dev, int32_t host)
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_list_zones(ow_device* dev)
+ow_status ow_hardware_power_management_list_zones(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_HARDWARE_POWER_MANAGEMENT_LIST_ZONES, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_get_zones(ow_device* dev)
+ow_status ow_hardware_power_management_get_zones(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_HARDWARE_POWER_MANAGEMENT_GET_ZONES, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
@@ -3571,13 +3601,15 @@ ow_status ow_hardware_power_management_set_zone_mask(ow_device* dev, int32_t mas
     return OW_OK;
 }
 
-ow_status ow_hardware_power_management_get_power_state(ow_device* dev)
+ow_status ow_hardware_power_management_get_power_state(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_HARDWARE_POWER_MANAGEMENT_GET_POWER_STATE, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
@@ -4186,13 +4218,15 @@ ow_status ow_scripting_zoom_io_enable_schedule_table(ow_device* dev, int32_t num
     return OW_OK;
 }
 
-ow_status ow_scripting_zoom_io_compile_test(ow_device* dev)
+ow_status ow_scripting_zoom_io_compile_test(ow_device* dev, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_SCRIPTING_ZOOM_IO_COMPILE_TEST, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -4290,14 +4324,17 @@ ow_status ow_scripting_wasm_debug_debug_locals(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, const char* addr)
+ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, int32_t addr, int32_t len, char* data, size_t data_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
-    ao = ow__pack_str(args, ao, addr);
+    ao = ow__pack_i32(args, ao, addr);
+    ao = ow__pack_i32(args, ao, len);
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_SCRIPTING_WASM_DEBUG_DEBUG_MEM_READ, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, data, (int)data_cap);
     return OW_OK;
 }
 
@@ -4384,13 +4421,15 @@ ow_status ow_apps_launch_app(ow_device* dev, int32_t app_id)
     return OW_OK;
 }
 
-ow_status ow_linux_enable_linux_cpu(ow_device* dev)
+ow_status ow_linux_enable_linux_cpu(ow_device* dev, bool* on)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_LINUX_ENABLE_LINUX_CPU, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    if (on) *on = ow__take_u8(ret, &ro) != 0; else ow__take_u8(ret, &ro);
     return OW_OK;
 }
 
@@ -4746,7 +4785,7 @@ ow_status ow_wireless_nfc_saved_cards_list_saved_cards(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -4754,10 +4793,12 @@ ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_NFC_SAVED_CARDS_LOAD_CARD, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -4765,6 +4806,8 @@ ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const ch
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_NFC_SAVED_CARDS_SAVE_CURRENT_CARD, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -5130,13 +5173,15 @@ ow_status ow_scripting_wili_files_wili_reset(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_scripting_wili_files_wili_save(ow_device* dev)
+ow_status ow_scripting_wili_files_wili_save(ow_device* dev, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_SCRIPTING_WILI_FILES_WILI_SAVE, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -5265,13 +5310,15 @@ ow_status ow_logger_file_format(ow_device* dev, int32_t value)
     return OW_OK;
 }
 
-ow_status ow_logger_status(ow_device* dev)
+ow_status ow_logger_status(ow_device* dev, char* status, size_t status_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_LOGGER_STATUS, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, status, (int)status_cap);
     return OW_OK;
 }
 
@@ -5435,13 +5482,15 @@ ow_status ow_hardware_display_functions_restore_display_firmware(ow_device* dev)
     return OW_OK;
 }
 
-ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev)
+ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev, char* version, size_t version_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_HARDWARE_DISPLAY_FUNCTIONS_DISPLAY_BL_VERSION, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, version, (int)version_cap);
     return OW_OK;
 }
 
@@ -5510,13 +5559,15 @@ ow_status ow_hardware_set_time(ow_device* dev, int32_t year, int32_t month, int3
     return OW_OK;
 }
 
-ow_status ow_wireless_ir_ir_self_test(ow_device* dev)
+ow_status ow_wireless_ir_ir_self_test(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_IR_IR_SELF_TEST, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
@@ -5565,13 +5616,15 @@ ow_status ow_wireless_ir_ir_save_capture(ow_device* dev, const char* name)
     return OW_OK;
 }
 
-ow_status ow_wireless_ir_ir_status(ow_device* dev)
+ow_status ow_wireless_ir_ir_status(ow_device* dev, char* report, size_t report_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_IR_IR_STATUS, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, report, (int)report_cap);
     return OW_OK;
 }
 
@@ -5761,7 +5814,7 @@ ow_status ow_io_nice_usb_niceusb_pid(ow_device* dev, int32_t value)
     return OW_OK;
 }
 
-ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path)
+ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -5769,6 +5822,8 @@ ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* p
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_NFC_SAVED_CARDS_EMULATE_CARD, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -6128,7 +6183,7 @@ ow_status ow_wireless_rfid_read_tag(ow_device* dev, int32_t timeout_ms, int32_t*
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name)
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -6137,6 +6192,8 @@ ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char*
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_EMULATE, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
@@ -7252,7 +7309,7 @@ ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* 
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle)
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -7261,10 +7318,12 @@ ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cy
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_READ_ALL, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option)
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option, char* result, size_t result_cap)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
@@ -7274,6 +7333,8 @@ ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, con
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_SAVE_CREDENTIAL, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
+    int ro = 0;
+    ow__take_str(ret, &ro, result, (int)result_cap);
     return OW_OK;
 }
 

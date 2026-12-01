@@ -4,9 +4,29 @@
 
 ## i2c_write
 
-Write. Writes data to a specific I2C Address
+Write. Writes data bytes to a register of an I2C device
 
 Requires power zone 6 (FPGA). See [Errors](errors.md).
+
+##### Write
+
+Writes bytes to a register of an I2C device on the breakout bus (SDA 16 / SCL 17).
+
+###### Usage
+```
+w 50 00 DE AD
+```
+Writes DE AD to register 0x00 of the device at address 0x50.
+
+###### Arguments
+- `address` - 7-bit device address, two hex digits.
+- `register` - register index, two hex digits.
+- `dataBytes` - zero or more data bytes, two hex digits each.
+
+###### Behavior
+- Every value is a two-digit hex group without a 0x prefix; anything else answers Invalid.
+- Answers Failed when no device acknowledges.
+- Needs the FPGA power zone.
 
 Wire command: `i\i\w`
 
@@ -35,27 +55,53 @@ dev.io.i2c.i2c_write(address, register, data_bytes)   # check dev.ok
 
 ## i2c_read
 
-Read. Reads the number from the address
+Read. Reads data bytes from a register of an I2C device
 
 Requires power zone 6 (FPGA). See [Errors](errors.md).
 
+##### Read
+
+Reads bytes from a register of an I2C device on the breakout bus (SDA 16 / SCL 17).
+
+###### Usage
+```
+r 50 00 4
+```
+Reads 4 bytes starting at register 0x00 of the device at address 0x50.
+
+###### Arguments
+- `address` - 7-bit device address in hex.
+- `register` - register index in hex.
+- `length` - number of bytes to read, decimal, 1 to 256.
+
+###### Behavior
+- Returns the bytes read as hex. An empty reply with a failed status means no device acknowledged.
+- A length outside 1 to 256 answers Invalid.
+- Needs the FPGA power zone.
+
 Wire command: `i\i\r`
 
-Returns: i2crepsone (hexbytes)
+| Arg | Wire type |
+|---|---|
+| address | hex8 |
+| register | hex8 |
+| length | decS32 |
+
+Returns: i2c_response (hexbytes)
 
 ```python
-dev.io.i2c.i2c_read() -> Result
+dev.io.i2c.i2c_read(address: int, register: int, length: int) -> Result
 ```
 ```c
-ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t* i2crepsone, size_t i2crepsone_cap, size_t* i2crepsone_len);
+ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t address, uint8_t register_, int32_t length, uint8_t* i2c_response, size_t i2c_response_cap, size_t* i2c_response_len);
 ```
 ```rust
-dev.io().i2c().i2c_read() -> Result<Vec<u8>, OwError>
+dev.io().i2c().i2c_read(address: u8, register: u8, length: i32) -> Result<Vec<u8>, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.i2c.i2c_read()   # returns value; check dev.ok
+dev.io.i2c.i2c_read(address, register, length)   # returns value; check dev.ok
 ```
 
 ## i2c_poll
@@ -64,23 +110,39 @@ Poll. Tests all addresses for I2C Response
 
 Requires power zone 6 (FPGA). See [Errors](errors.md).
 
+##### Poll
+
+Probes every 7-bit address on the breakout bus (SDA 16 / SCL 17) and lists the ones that acknowledge.
+
+###### Usage
+```
+p
+```
+
+###### Returns
+- `count` - how many addresses acknowledged.
+- `addresses` - those addresses in hex, lowest first; absent when count is 0.
+
+###### Behavior
+- Needs the FPGA power zone.
+
 Wire command: `i\i\p`
 
-Returns: none (Ok/Err only)
+Returns: count (decS32), addresses (hexbytes)
 
 ```python
 dev.io.i2c.i2c_poll() -> Result
 ```
 ```c
-ow_status ow_io_i2c_i2c_poll(ow_device* dev);
+ow_status ow_io_i2c_i2c_poll(ow_device* dev, int32_t* count, uint8_t* addresses, size_t addresses_cap, size_t* addresses_len);
 ```
 ```rust
-dev.io().i2c().i2c_poll() -> Result<(), OwError>
+dev.io().i2c().i2c_poll() -> Result<(i32, Vec<u8>), OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.i2c.i2c_poll()   # check dev.ok
+dev.io.i2c.i2c_poll()   # returns value; check dev.ok
 ```
 
 ## i2c_slave_enable

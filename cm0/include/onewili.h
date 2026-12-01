@@ -182,7 +182,7 @@ ow_status ow_io_uart_settings_stop_bits(ow_device* dev, int32_t value);
 ow_status ow_io_uart_settings_module(ow_device* dev, int32_t value);
 
 /* SFP Poll. Polls for SFP Modules on the I2C bus. If any are found, return the PHY's temperature in Celsius and Signal Quality Indicator (SQI).  Wire: i\m\a */
-ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev);
+ow_status ow_io_mdio_mdio_poll_sfp(ow_device* dev, char* result, size_t result_cap);
 
 /* SFP Read. Reads a value from a register on the specified device address.  Wire: i\m\b */
 ow_status ow_io_mdio_mdio_read_sfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, uint32_t* sfp_response);
@@ -191,10 +191,10 @@ ow_status ow_io_mdio_mdio_read_sfp(ow_device* dev, uint8_t device_address, const
 ow_status ow_io_mdio_mdio_write_sfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* data_bytes, size_t data_bytes_len);
 
 /* SFP Read-Modify-Write. Read-Modify-Writes a value to a register on the specified device address. '1' bits in the mask indicate an overwrite.  Wire: i\m\e */
-ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormwsfp(ow_device* dev, uint8_t device_address, const uint8_t* register_address, size_t register_address_len, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 
 /* PHY Address Poll. Polls all 32 possible PHY addresses. Test for a response from status register. Returns PHY addresses and clause compatibility.  Wire: i\m\y */
-ow_status ow_io_mdio_mdio_poll(ow_device* dev);
+ow_status ow_io_mdio_mdio_poll(ow_device* dev, char* result, size_t result_cap);
 
 /* Clause 22 Read. Reads a value from a register belonging to a Clause-22-Compatible-PHY.  Wire: i\m\g */
 ow_status ow_io_mdio_mdio_read22(ow_device* dev, uint8_t phy_address, uint8_t register_address, uint32_t* mdio_response);
@@ -203,7 +203,7 @@ ow_status ow_io_mdio_mdio_read22(ow_device* dev, uint8_t phy_address, uint8_t re
 ow_status ow_io_mdio_mdio_write22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* data_bytes, size_t data_bytes_len);
 
 /* Clause 22 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Compatible-PHY. '1' bits in the mask indicate an overwrite.  Wire: i\m\j */
-ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw22(ow_device* dev, uint8_t phy_address, uint8_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 
 /* Clause 45 Read. Reads a value from a register belonging to a Clause-45-Compatible-PHY.  Wire: i\m\k */
 ow_status ow_io_mdio_mdio_read45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, uint32_t* mdio_response);
@@ -212,7 +212,7 @@ ow_status ow_io_mdio_mdio_read45(ow_device* dev, uint8_t phy_address, uint8_t mm
 ow_status ow_io_mdio_mdio_write45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* data_bytes, size_t data_bytes_len);
 
 /* Clause 45 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Compatible-PHY. '1' bits in the mask indicate an overwrite.  Wire: i\m\m */
-ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw45(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 
 /* Clause 22 Access to Clause 45 Read. Reads a value from a register belonging to a Clause-45-Emulation-Compatible-PHY.  Wire: i\m\n */
 ow_status ow_io_mdio_mdio_read_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, uint32_t* mdio_response);
@@ -221,7 +221,7 @@ ow_status ow_io_mdio_mdio_read_emu(ow_device* dev, uint8_t phy_address, uint8_t 
 ow_status ow_io_mdio_mdio_write_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* data_bytes, size_t data_bytes_len);
 
 /* Clause 22 Access to Clause 45 Read-Modify-Write. Read-Modify-Writes a value to a register belonging to a Clause-45-Emulation-Compatible-PHY. '1' bits in the mask indicate an overwrite.  Wire: i\m\p */
-ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len);
+ow_status ow_io_mdio_mdiormw_emu(ow_device* dev, uint8_t phy_address, uint8_t mmd_address, uint32_t register_address, const uint8_t* mask_bytes, size_t mask_bytes_len, const uint8_t* data_bytes, size_t data_bytes_len, char* result, size_t result_cap);
 
 /* Stream Motion. Streams accelerometer and gyroscope data to the host at the given rate. 0 stops the stream..  Wire: i\s\m */
 ow_status ow_io_sensors_enable_motion_stream(ow_device* dev, int32_t stream_rate_ms);
@@ -236,7 +236,7 @@ ow_status ow_io_sensors_enable_env_stream(ow_device* dev, int32_t stream_rate_ms
 ow_status ow_io_sensors_enable_orientation_stream(ow_device* dev, int32_t stream_rate_ms);
 
 /* Get Sensors. Prints the most recent sample from each of the four sensor groups..  Wire: i\s\g */
-ow_status ow_io_sensors_get_sensors(ow_device* dev);
+ow_status ow_io_sensors_get_sensors(ow_device* dev, char* report, size_t report_cap);
 
 
 /* Events emitted by Sensor Functions: */
@@ -248,14 +248,14 @@ ow_status ow_io_sensors_get_sensors(ow_device* dev);
 #define OW_EVENT_IO_SENSORS_ENV "env"
 /*   orientation (text) - roll_cdeg=decS32, pitch_cdeg=decS32, yaw_cdeg=decS32, heading_cdeg=decS32, flags=decS32 - Fused roll, pitch, yaw and heading */
 #define OW_EVENT_IO_SENSORS_ORIENTATION "orientation"
-/* Write. Writes data to a specific I2C Address.  Wire: i\i\w */
+/* Write. Writes data bytes to a register of an I2C device.  Wire: i\i\w */
 ow_status ow_io_i2c_i2c_write(ow_device* dev, uint8_t address, uint8_t register_, const uint8_t* data_bytes, size_t data_bytes_len);
 
-/* Read. Reads the number from the address.  Wire: i\i\r */
-ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t* i2crepsone, size_t i2crepsone_cap, size_t* i2crepsone_len);
+/* Read. Reads data bytes from a register of an I2C device.  Wire: i\i\r */
+ow_status ow_io_i2c_i2c_read(ow_device* dev, uint8_t address, uint8_t register_, int32_t length, uint8_t* i2c_response, size_t i2c_response_cap, size_t* i2c_response_len);
 
 /* Poll. Tests all addresses for I2C Response.  Wire: i\i\p */
-ow_status ow_io_i2c_i2c_poll(ow_device* dev);
+ow_status ow_io_i2c_i2c_poll(ow_device* dev, int32_t* count, uint8_t* addresses, size_t addresses_cap, size_t* addresses_len);
 
 /* I2C Slave Enable. Enables I2C slave mode at the given 7-bit address; 0 disables.  Wire: i\i\e */
 ow_status ow_io_i2c_i2c_slave_enable(ow_device* dev, uint8_t address);
@@ -910,8 +910,8 @@ ow_status ow_gui_clear_display(ow_device* dev);
 /* Show Text Display. Show text on the free wili display.  Wire: g\p */
 ow_status ow_gui_show_text(ow_device* dev, const char* texttodisplay);
 
-/* Read All Buttons. Sets the baud rate for I2C in Hz.  Wire: g\u */
-ow_status ow_gui_read_all(ow_device* dev);
+/* Read All Buttons. Reads the five front-panel buttons: 1 while pressed.  Wire: g\u */
+ow_status ow_gui_read_all(ow_device* dev, bool* gray, bool* yellow, bool* green, bool* blue, bool* red);
 
 /* Stream Buttons. Sends GPIO values as a specific rate to host.  Wire: g\o */
 ow_status ow_gui_stream_io(ow_device* dev, int32_t pin);
@@ -1654,10 +1654,10 @@ ow_status ow_hardware_file_system_cancel_file_transfer(ow_device* dev, uint32_t 
 /*   fpgadl (text) - data=string - FPGA bitstream download progress ('complete N bytes') */
 #define OW_EVENT_HARDWARE_FILE_SYSTEM_FPGADL "fpgadl"
 /* List Zones. Lists all 17 power zones with their name and rail, then the three control lines (18-20)..  Wire: h\p\l */
-ow_status ow_hardware_power_management_list_zones(ow_device* dev);
+ow_status ow_hardware_power_management_list_zones(ow_device* dev, char* report, size_t report_cap);
 
 /* Get Zones. Shows which power zones are currently on, then the reset state of the three control lines..  Wire: h\p\g */
-ow_status ow_hardware_power_management_get_zones(ow_device* dev);
+ow_status ow_hardware_power_management_get_zones(ow_device* dev, char* report, size_t report_cap);
 
 /* Set Zone. Switches one power zone on or off. Zone 9 is the board-manager LED, not a power rail; zones 18-20 are reset lines with their own commands..  Wire: h\p\s */
 ow_status ow_hardware_power_management_set_zone(ow_device* dev, int32_t zone, int32_t on);
@@ -1666,7 +1666,7 @@ ow_status ow_hardware_power_management_set_zone(ow_device* dev, int32_t zone, in
 ow_status ow_hardware_power_management_set_zone_mask(ow_device* dev, int32_t mask);
 
 /* Get Power State. Prints the most recent power telemetry sample..  Wire: h\p\t */
-ow_status ow_hardware_power_management_get_power_state(ow_device* dev);
+ow_status ow_hardware_power_management_get_power_state(ow_device* dev, char* report, size_t report_cap);
 
 /* Stream Power. Streams battery, charger and power-zone telemetry to the host at the given rate. 0 stops the stream..  Wire: h\p\o */
 ow_status ow_hardware_power_management_enable_power_stream(ow_device* dev, int32_t stream_rate_ms);
@@ -1727,7 +1727,7 @@ ow_status ow_hardware_display_functions_list_display_apps(ow_device* dev);
 ow_status ow_hardware_display_functions_restore_display_firmware(ow_device* dev);
 
 /* Display Bootloader Version. Enters the display bootloader, reads its version, and releases the link without transferring anything..  Wire: h\v\v */
-ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev);
+ow_status ow_hardware_display_functions_display_bl_version(ow_device* dev, char* version, size_t version_cap);
 
 /* Reset Display CPU. Pulses the display processor reset so it cold-boots its flash image..  Wire: h\v\x */
 ow_status ow_hardware_display_functions_reset_display_cpu(ow_device* dev);
@@ -1767,13 +1767,13 @@ ow_status ow_wireless_nfc_get_status(ow_device* dev);
 ow_status ow_wireless_nfc_saved_cards_list_saved_cards(ow_device* dev);
 
 /* Load Card. Load card data from .nfc file.  Wire: w\n\s\o */
-ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 
 /* Save Current Card. Save currently detected card to .nfc file.  Wire: w\n\s\s */
-ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 
 /* Play (Emulate) Card. Transmit (emulate) a saved card's NFC-A UID/ATQA/SAK.  Wire: w\n\s\e */
-ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 
 /* Stop Emulation. Stop NFC card emulation.  Wire: w\n\s\t */
 ow_status ow_wireless_nfc_saved_cards_stop_emulation(ow_device* dev);
@@ -1995,7 +1995,7 @@ ow_status ow_wireless_ir_enable_ir_stream(ow_device* dev, int32_t enable);
 ow_status ow_wireless_ir_send_ir_data(ow_device* dev, int32_t ir_code);
 
 /* IR Self Test. Transmits one frame per supported protocol and checks that the on-board receiver decodes each one back. Takes a few seconds and emits infrared..  Wire: w\i\t */
-ow_status ow_wireless_ir_ir_self_test(ow_device* dev);
+ow_status ow_wireless_ir_ir_self_test(ow_device* dev, char* report, size_t report_cap);
 
 /* List IR Dir. Lists the directories and .ir files on the SD card, directories first. Empty path lists \ir\..  Wire: w\i\l */
 ow_status ow_wireless_ir_ir_list_dir(ow_device* dev, const char* path);
@@ -2010,7 +2010,7 @@ ow_status ow_wireless_ir_ir_send_button(ow_device* dev, int32_t index, const cha
 ow_status ow_wireless_ir_ir_save_capture(ow_device* dev, const char* name);
 
 /* IR Status. Reports the IR engine's carrier, repeat count, capture overruns and whether the \ir\ tree exists on the card..  Wire: w\i\i */
-ow_status ow_wireless_ir_ir_status(ow_device* dev);
+ow_status ow_wireless_ir_ir_status(ow_device* dev, char* report, size_t report_cap);
 
 /* IR Carrier. Default transmit carrier frequency. Only these four are legal; a .ir raw entry with its own frequency line overrides this for that entry..  Wire: w\i\f */
 ow_status ow_wireless_ir_i_r_carrier(ow_device* dev, int32_t value);
@@ -2131,7 +2131,7 @@ ow_status ow_wireless_rfid_stream_tags(ow_device* dev, int32_t enable);
 ow_status ow_wireless_rfid_clear_stats(ow_device* dev);
 
 /* Saved Credentials. Save, list, load, slot or compare a credential on the SD card.  Wire: w\p\y */
-ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option);
+ow_status ow_wireless_rfid_save_credential(ow_device* dev, const char* verb, const char* name, const char* option, char* result, size_t result_cap);
 
 /* Wave Scope. Dump the RFID wave (FSK tone, PSK phase, ASK envelope) and save the frame to SD as CSV.  Wire: w\p\e */
 ow_status ow_wireless_rfid_wave_scope(ow_device* dev, const char* verb, const char* arg1, const char* arg2);
@@ -2155,10 +2155,10 @@ ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t 
 ow_status ow_wireless_rfid_psk_read(ow_device* dev, int32_t window_ms, int32_t* format, int32_t* sub_carrier, int32_t* rate, int32_t* lock_permille, int32_t* confidence, int32_t* facility, int32_t* card_number, uint8_t* id, size_t id_cap, size_t* id_len);
 
 /* Read All. Sweep ASK, then PSK, then FSK, and report the first format that decodes twice.  Wire: w\p\l */
-ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle);
+ow_status ow_wireless_rfid_read_all(ow_device* dev, const char* verb, int32_t cycle, char* result, size_t result_cap);
 
 /* Emulate Tag. Emulate a credential to an external 125 kHz reader.  Wire: w\p\u */
-ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name);
+ow_status ow_wireless_rfid_emulate(ow_device* dev, const char* verb, const char* name, char* result, size_t result_cap);
 
 
 /* Events emitted by RFID Functions: */
@@ -2205,7 +2205,7 @@ ow_status ow_scripting_app_signals_app_signal_stream(ow_device* dev, int32_t str
 ow_status ow_scripting_wili_files_wili_load(ow_device* dev, const char* filepath);
 
 /* Save Current. Saves the current Wili project to its source path..  Wire: s\f\s */
-ow_status ow_scripting_wili_files_wili_save(ow_device* dev);
+ow_status ow_scripting_wili_files_wili_save(ow_device* dev, char* result, size_t result_cap);
 
 /* Reset. Clears the live panels, Wili Blocks, and app signals..  Wire: s\f\r */
 ow_status ow_scripting_wili_files_wili_reset(ow_device* dev);
@@ -2229,7 +2229,7 @@ ow_status ow_scripting_zoom_io_update_table_data(ow_device* dev, int32_t table_i
 ow_status ow_scripting_zoom_io_enable_schedule_table(ow_device* dev, int32_t number_of_entries);
 
 /* Compile test. Compiles built-in ZoomIO milestone program and launches it on core1 as RISC-V.  Wire: s\b\c */
-ow_status ow_scripting_zoom_io_compile_test(ow_device* dev);
+ow_status ow_scripting_zoom_io_compile_test(ow_device* dev, char* result, size_t result_cap);
 
 /* Load ZoomIO. Compile and load a ZoomIO program without starting it, so its input FIFO can be written before Run.  Wire: s\b\l */
 ow_status ow_scripting_zoom_io_load(ow_device* dev, const char* path);
@@ -2277,7 +2277,7 @@ ow_status ow_scripting_wasm_debug_debug_stop(ow_device* dev);
 ow_status ow_scripting_wasm_debug_debug_locals(ow_device* dev);
 
 /* WASM Debug Memory Read. Reads up to 64 bytes of wasm linear memory (hex)..  Wire: s\w\r */
-ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, const char* addr);
+ow_status ow_scripting_wasm_debug_debug_mem_read(ow_device* dev, int32_t addr, int32_t len, char* data, size_t data_cap);
 
 /* Debug Start. Loads and compiles a script for debugging..  Wire: s\r\c */
 ow_status ow_scripting_rthon_debug_debug_start(ow_device* dev, const char* path);
@@ -2307,7 +2307,7 @@ ow_status ow_apps_launch_app(ow_device* dev, int32_t app_id);
 ow_status ow_apps_run_app(ow_device* dev, const char* filename);
 
 /* Enable Linux CPU. Not yet implemented; always reports failure.  Wire: l\a */
-ow_status ow_linux_enable_linux_cpu(ow_device* dev);
+ow_status ow_linux_enable_linux_cpu(ow_device* dev, bool* on);
 
 /* Open Shell.  Wire: l\b */
 ow_status ow_linux_open_shell(ow_device* dev);
@@ -2337,7 +2337,7 @@ ow_status ow_logger_stop(ow_device* dev);
 ow_status ow_logger_trigger(ow_device* dev);
 
 /* Status. Prints the logger state, file format, trigger mode, output file names and event counters..  Wire: r\i */
-ow_status ow_logger_status(ow_device* dev);
+ow_status ow_logger_status(ow_device* dev, char* status, size_t status_cap);
 
 /* File Format. Output file format for the next capture: CSV text, RTIX binary, or both.  Wire: r\f */
 ow_status ow_logger_file_format(ow_device* dev, int32_t value);

@@ -65,9 +65,9 @@ Files are written under /logs on the SD card as logNNNN.csv / logNNNN.rtix.
         Prints the logger state, file format, trigger mode, output file names and event counters.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(status: str) or Err(message).
         """
-        return self._call("i", [], [])
+        return self._call("i", [], ["str"])
 
     def file_format(self, value: int) -> Result:
         r"""File Format.

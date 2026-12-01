@@ -257,12 +257,12 @@ Battery OK
 
         Wire: ``g\u``
 
-        Sets the baud rate for I2C in Hz
+        Reads the five front-panel buttons: 1 while pressed
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(gray: bool, yellow: bool, green: bool, blue: bool, red: bool) or Err(message).
         """
-        return self._call("u", [], [])
+        return self._call("u", [], ["bool", "bool", "bool", "bool", "bool"])
 
     def stream_io(self, pin: int) -> Result:
         r"""Stream Buttons.

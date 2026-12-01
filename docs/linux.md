@@ -8,21 +8,21 @@ Enable Linux CPU. Not yet implemented; always reports failure
 
 Wire command: `l\a`
 
-Returns: none (Ok/Err only)
+Returns: on (bool)
 
 ```python
 dev.linux.enable_linux_cpu() -> Result
 ```
 ```c
-ow_status ow_linux_enable_linux_cpu(ow_device* dev);
+ow_status ow_linux_enable_linux_cpu(ow_device* dev, bool* on);
 ```
 ```rust
-dev.linux().enable_linux_cpu() -> Result<(), OwError>
+dev.linux().enable_linux_cpu() -> Result<bool, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.linux.enable_linux_cpu()   # check dev.ok
+dev.linux.enable_linux_cpu()   # returns value; check dev.ok
 ```
 
 ## open_shell

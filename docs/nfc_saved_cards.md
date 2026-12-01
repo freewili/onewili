@@ -39,21 +39,21 @@ Wire command: `w\n\s\o`
 |---|---|
 | path | string |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.nfc.saved_cards.load_card(path: str) -> Result
 ```
 ```c
-ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_load_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().nfc().saved_cards().load_card(path: &str) -> Result<(), OwError>
+dev.wireless().nfc().saved_cards().load_card(path: &str) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.nfc.saved_cards.load_card(path)   # check dev.ok
+dev.wireless.nfc.saved_cards.load_card(path)   # returns value; check dev.ok
 ```
 
 ## save_current_card
@@ -68,21 +68,21 @@ Wire command: `w\n\s\s`
 |---|---|
 | path | string |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.nfc.saved_cards.save_current_card(path: str) -> Result
 ```
 ```c
-ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_save_current_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().nfc().saved_cards().save_current_card(path: &str) -> Result<(), OwError>
+dev.wireless().nfc().saved_cards().save_current_card(path: &str) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.nfc.saved_cards.save_current_card(path)   # check dev.ok
+dev.wireless.nfc.saved_cards.save_current_card(path)   # returns value; check dev.ok
 ```
 
 ## emulate_card
@@ -97,21 +97,21 @@ Wire command: `w\n\s\e`
 |---|---|
 | path | string |
 
-Returns: none (Ok/Err only)
+Returns: result (string)
 
 ```python
 dev.wireless.nfc.saved_cards.emulate_card(path: str) -> Result
 ```
 ```c
-ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path);
+ow_status ow_wireless_nfc_saved_cards_emulate_card(ow_device* dev, const char* path, char* result, size_t result_cap);
 ```
 ```rust
-dev.wireless().nfc().saved_cards().emulate_card(path: &str) -> Result<(), OwError>
+dev.wireless().nfc().saved_cards().emulate_card(path: &str) -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.wireless.nfc.saved_cards.emulate_card(path)   # check dev.ok
+dev.wireless.nfc.saved_cards.emulate_card(path)   # returns value; check dev.ok
 ```
 
 ## stop_emulation

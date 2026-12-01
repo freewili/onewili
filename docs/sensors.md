@@ -126,21 +126,21 @@ Requires power zone 1 (Sensors). See [Errors](errors.md).
 
 Wire command: `i\s\g`
 
-Returns: none (Ok/Err only)
+Returns: report (string)
 
 ```python
 dev.io.sensors.get_sensors() -> Result
 ```
 ```c
-ow_status ow_io_sensors_get_sensors(ow_device* dev);
+ow_status ow_io_sensors_get_sensors(ow_device* dev, char* report, size_t report_cap);
 ```
 ```rust
-dev.io().sensors().get_sensors() -> Result<(), OwError>
+dev.io().sensors().get_sensors() -> Result<String, OwError>
 ```
 
 The C and Rust signatures above are also the WASM guest signatures - the device API surface is identical; only the transport differs (`ow_open_wasm(&dev)` in C, `OneWili::open()` in Rust).
 ```rthon
-dev.io.sensors.get_sensors()   # check dev.ok
+dev.io.sensors.get_sensors()   # returns value; check dev.ok
 ```
 
 ## Events

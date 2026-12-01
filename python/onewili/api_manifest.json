@@ -2827,7 +2827,7 @@
           "wire": "g\\p"
         },
         {
-          "doc": "Read All Buttons\n\nSets the baud rate for I2C in Hz",
+          "doc": "Read All Buttons\n\nReads the five front-panel buttons: 1 while pressed",
           "is_setting": false,
           "name": "read_all",
           "params": [],
@@ -4179,7 +4179,7 @@
       "doc": "I2C Functions",
       "methods": [
         {
-          "doc": "Write\n\nWrites data to a specific I2C Address\n\nHex: Address, Register, Data Byte(s) Separated By Spaces",
+          "doc": "Write\n\nWrites data bytes to a register of an I2C device\n\n## Write\n\nWrites bytes to a register of an I2C device on the breakout bus (SDA 16 / SCL 17).\n\n### Usage\n```\nw 50 00 DE AD\n```\nWrites DE AD to register 0x00 of the device at address 0x50.\n\n### Arguments\n- `address` - 7-bit device address, two hex digits.\n- `register` - register index, two hex digits.\n- `dataBytes` - zero or more data bytes, two hex digits each.\n\n### Behavior\n- Every value is a two-digit hex group without a 0x prefix; anything else answers Invalid.\n- Answers Failed when no device acknowledges.\n- Needs the FPGA power zone.\n\nHex: Address, Register, Data Byte(s) Separated By Spaces",
           "is_setting": false,
           "name": "i2c_write",
           "params": [
@@ -4204,19 +4204,32 @@
           "wire": "i\\i\\w"
         },
         {
-          "doc": "Read\n\nReads the number from the address\n\nHex: Address, Hex Register, Dec Data Length to read Separated By Spaces",
+          "doc": "Read\n\nReads data bytes from a register of an I2C device\n\n## Read\n\nReads bytes from a register of an I2C device on the breakout bus (SDA 16 / SCL 17).\n\n### Usage\n```\nr 50 00 4\n```\nReads 4 bytes starting at register 0x00 of the device at address 0x50.\n\n### Arguments\n- `address` - 7-bit device address in hex.\n- `register` - register index in hex.\n- `length` - number of bytes to read, decimal, 1 to 256.\n\n### Behavior\n- Returns the bytes read as hex. An empty reply with a failed status means no device acknowledged.\n- A length outside 1 to 256 answers Invalid.\n- Needs the FPGA power zone.\n\nHex: Address, Hex Register, Dec Data Length to read Separated By Spaces",
           "is_setting": false,
           "name": "i2c_read",
-          "params": [],
+          "params": [
+            {
+              "name": "address",
+              "type": "int"
+            },
+            {
+              "name": "register",
+              "type": "int"
+            },
+            {
+              "name": "length",
+              "type": "int"
+            }
+          ],
           "required_zones": [
             6
           ],
           "returns": "Result",
-          "signature": "i2c_read() -> Result",
+          "signature": "i2c_read(address: int, register: int, length: int) -> Result",
           "wire": "i\\i\\r"
         },
         {
-          "doc": "Poll\n\nTests all addresses for I2C Response",
+          "doc": "Poll\n\nTests all addresses for I2C Response\n\n## Poll\n\nProbes every 7-bit address on the breakout bus (SDA 16 / SCL 17) and lists the ones that acknowledge.\n\n### Usage\n```\np\n```\n\n### Returns\n- `count` - how many addresses acknowledged.\n- `addresses` - those addresses in hex, lowest first; absent when count is 0.\n\n### Behavior\n- Needs the FPGA power zone.",
           "is_setting": false,
           "name": "i2c_poll",
           "params": [],
@@ -11820,11 +11833,15 @@
           "params": [
             {
               "name": "addr",
-              "type": "str"
+              "type": "int"
+            },
+            {
+              "name": "len",
+              "type": "int"
             }
           ],
           "returns": "Result",
-          "signature": "debug_mem_read(addr: str) -> Result",
+          "signature": "debug_mem_read(addr: int, len: int) -> Result",
           "wire": "s\\w\\r"
         }
       ]

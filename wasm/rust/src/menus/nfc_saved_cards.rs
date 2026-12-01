@@ -20,27 +20,27 @@ impl<'a> NfcSavedCards<'a> {
     }
 
     /// Load Card. Load card data from .nfc file. Wire: `w\n\s\o`
-    pub fn load_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn load_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(path);
-        let _r = crate::transport::call(412 /* CMD_WIRELESS_NFC_SAVED_CARDS_LOAD_CARD */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(412 /* CMD_WIRELESS_NFC_SAVED_CARDS_LOAD_CARD */, &a)?;
+        Ok(_r.string())
     }
 
     /// Save Current Card. Save currently detected card to .nfc file. Wire: `w\n\s\s`
-    pub fn save_current_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn save_current_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(path);
-        let _r = crate::transport::call(413 /* CMD_WIRELESS_NFC_SAVED_CARDS_SAVE_CURRENT_CARD */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(413 /* CMD_WIRELESS_NFC_SAVED_CARDS_SAVE_CURRENT_CARD */, &a)?;
+        Ok(_r.string())
     }
 
     /// Play (Emulate) Card. Transmit (emulate) a saved card's NFC-A UID/ATQA/SAK. Wire: `w\n\s\e`
-    pub fn emulate_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn emulate_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut a = crate::transport::Args::new();
         a.str(path);
-        let _r = crate::transport::call(501 /* CMD_WIRELESS_NFC_SAVED_CARDS_EMULATE_CARD */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(501 /* CMD_WIRELESS_NFC_SAVED_CARDS_EMULATE_CARD */, &a)?;
+        Ok(_r.string())
     }
 
     /// Stop Emulation. Stop NFC card emulation. Wire: `w\n\s\t`

@@ -72,11 +72,11 @@ impl<'a> Gui<'a> {
         Ok(())
     }
 
-    /// Read All Buttons. Sets the baud rate for I2C in Hz. Wire: `g\u`
-    pub fn read_all(&mut self) -> Result<(), OwError> {
+    /// Read All Buttons. Reads the five front-panel buttons: 1 while pressed. Wire: `g\u`
+    pub fn read_all(&mut self) -> Result<(bool, bool, bool, bool, bool), OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(108 /* CMD_GUI_READ_ALL */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(108 /* CMD_GUI_READ_ALL */, &a)?;
+        Ok((_r.u8() != 0, _r.u8() != 0, _r.u8() != 0, _r.u8() != 0, _r.u8() != 0))
     }
 
     /// Stream Buttons. Sends GPIO values as a specific rate to host. Wire: `g\o`

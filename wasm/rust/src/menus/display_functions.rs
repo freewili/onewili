@@ -27,10 +27,10 @@ impl<'a> DisplayFunctions<'a> {
     }
 
     /// Display Bootloader Version. Enters the display bootloader, reads its version, and releases the link without transferring anything.. Wire: `h\v\v`
-    pub fn display_bl_version(&mut self) -> Result<(), OwError> {
+    pub fn display_bl_version(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(472 /* CMD_HARDWARE_DISPLAY_FUNCTIONS_DISPLAY_BL_VERSION */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(472 /* CMD_HARDWARE_DISPLAY_FUNCTIONS_DISPLAY_BL_VERSION */, &a)?;
+        Ok(_r.string())
     }
 
     /// Reset Display CPU. Pulses the display processor reset so it cold-boots its flash image.. Wire: `h\v\x`

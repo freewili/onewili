@@ -21,9 +21,9 @@ class MDIO(MenuBase):
         Checking for SFP Module
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("a", [], [])
+        return self._call("a", [], ["str"])
 
     def mdio_read_sfp(self, device_address: int, register_address: bytes | bytearray) -> Result:
         r"""SFP Read.
@@ -78,9 +78,9 @@ class MDIO(MenuBase):
             data_bytes: data_bytes (hexbytes).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("e", [encoding.enc_hex(device_address, 2), encoding.enc_bytes(register_address), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], [])
+        return self._call("e", [encoding.enc_hex(device_address, 2), encoding.enc_bytes(register_address), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], ["str"])
 
     def mdio_poll(self) -> Result:
         r"""PHY Address Poll.
@@ -92,9 +92,9 @@ class MDIO(MenuBase):
         Checking for PHYs
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("y", [], [])
+        return self._call("y", [], ["str"])
 
     def mdio_read22(self, phy_address: int, register_address: int) -> Result:
         r"""Clause 22 Read.
@@ -149,9 +149,9 @@ class MDIO(MenuBase):
             data_bytes: data_bytes (hexbytes).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("j", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(register_address, 2), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], [])
+        return self._call("j", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(register_address, 2), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], ["str"])
 
     def mdio_read45(self, phy_address: int, mmd_address: int, register_address: int) -> Result:
         r"""Clause 45 Read.
@@ -209,9 +209,9 @@ class MDIO(MenuBase):
             data_bytes: data_bytes (hexbytes).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("m", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(mmd_address, 2), encoding.enc_hex(register_address, 4), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], [])
+        return self._call("m", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(mmd_address, 2), encoding.enc_hex(register_address, 4), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], ["str"])
 
     def mdio_read_emu(self, phy_address: int, mmd_address: int, register_address: int) -> Result:
         r"""Clause 22 Access to Clause 45 Read.
@@ -269,6 +269,6 @@ class MDIO(MenuBase):
             data_bytes: data_bytes (hexbytes).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("p", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(mmd_address, 2), encoding.enc_hex(register_address, 4), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], [])
+        return self._call("p", [encoding.enc_hex(phy_address, 2), encoding.enc_hex(mmd_address, 2), encoding.enc_hex(register_address, 4), encoding.enc_bytes(mask_bytes), encoding.enc_bytes(data_bytes)], ["str"])

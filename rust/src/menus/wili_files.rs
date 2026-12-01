@@ -17,10 +17,12 @@ impl<'a> WiliFiles<'a> {
     }
 
     /// Save Current. Saves the current Wili project to its source path.. Wire: `s\f\s`
-    pub fn wili_save(&mut self) -> Result<(), OwError> {
+    pub fn wili_save(&mut self) -> Result<String, OwError> {
         let cmd = String::from("s\\f\\s");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Reset. Clears the live panels, Wili Blocks, and app signals.. Wire: `s\f\r`

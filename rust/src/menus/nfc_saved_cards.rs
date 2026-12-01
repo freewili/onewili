@@ -16,27 +16,33 @@ impl<'a> NfcSavedCards<'a> {
     }
 
     /// Load Card. Load card data from .nfc file. Wire: `w\n\s\o`
-    pub fn load_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn load_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut cmd = String::from("w\\n\\s\\o");
         encoding::push_str(&mut cmd, path);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Save Current Card. Save currently detected card to .nfc file. Wire: `w\n\s\s`
-    pub fn save_current_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn save_current_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut cmd = String::from("w\\n\\s\\s");
         encoding::push_str(&mut cmd, path);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Play (Emulate) Card. Transmit (emulate) a saved card's NFC-A UID/ATQA/SAK. Wire: `w\n\s\e`
-    pub fn emulate_card(&mut self, path: &str) -> Result<(), OwError> {
+    pub fn emulate_card(&mut self, path: &str) -> Result<String, OwError> {
         let mut cmd = String::from("w\\n\\s\\e");
         encoding::push_str(&mut cmd, path);
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let result = encoding::rest_str(&mut toks);
+        Ok(result)
     }
 
     /// Stop Emulation. Stop NFC card emulation. Wire: `w\n\s\t`

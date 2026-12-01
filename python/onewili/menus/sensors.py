@@ -96,6 +96,6 @@ class Sensors(MenuBase):
         Prints the most recent sample from each of the four sensor groups.
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(report: str) or Err(message).
         """
-        return self._call("g", [], [])
+        return self._call("g", [], ["str"])

@@ -21,10 +21,10 @@ impl<'a> WiliFiles<'a> {
     }
 
     /// Save Current. Saves the current Wili project to its source path.. Wire: `s\f\s`
-    pub fn wili_save(&mut self) -> Result<(), OwError> {
+    pub fn wili_save(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(444 /* CMD_SCRIPTING_WILI_FILES_WILI_SAVE */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(444 /* CMD_SCRIPTING_WILI_FILES_WILI_SAVE */, &a)?;
+        Ok(_r.string())
     }
 
     /// Reset. Clears the live panels, Wili Blocks, and app signals.. Wire: `s\f\r`

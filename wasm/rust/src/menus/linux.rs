@@ -13,10 +13,10 @@ pub struct Linux<'a> {
 
 impl<'a> Linux<'a> {
     /// Enable Linux CPU. Not yet implemented; always reports failure. Wire: `l\a`
-    pub fn enable_linux_cpu(&mut self) -> Result<(), OwError> {
+    pub fn enable_linux_cpu(&mut self) -> Result<bool, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(382 /* CMD_LINUX_ENABLE_LINUX_CPU */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(382 /* CMD_LINUX_ENABLE_LINUX_CPU */, &a)?;
+        Ok(_r.u8() != 0)
     }
 
     /// Open Shell. Wire: `l\b`

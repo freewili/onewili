@@ -45,9 +45,9 @@ impl<'a> Sensors<'a> {
     }
 
     /// Get Sensors. Prints the most recent sample from each of the four sensor groups.. Wire: `i\s\g`
-    pub fn get_sensors(&mut self) -> Result<(), OwError> {
+    pub fn get_sensors(&mut self) -> Result<String, OwError> {
         let a = crate::transport::Args::new();
-        let _r = crate::transport::call(46 /* CMD_IO_SENSORS_GET_SENSORS */, &a)?;
-        Ok(())
+        let mut _r = crate::transport::call(46 /* CMD_IO_SENSORS_GET_SENSORS */, &a)?;
+        Ok(_r.string())
     }
 }

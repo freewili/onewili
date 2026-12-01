@@ -249,9 +249,9 @@ A slot is a saved credential with a reserved name: slot 0 is `slot0`, and so on.
             option: option (string).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("y", [encoding.enc_str(verb), encoding.enc_str(name), encoding.enc_str(option)], [])
+        return self._call("y", [encoding.enc_str(verb), encoding.enc_str(name), encoding.enc_str(option)], ["str"])
 
     def wave_scope(self, verb: str, arg1: str, arg2: str) -> Result:
         r"""Wave Scope.
@@ -617,9 +617,9 @@ A card that `l` reads and confirms is kept, so `y save` and `w clone` can use it
             cycle: cycle (dec).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("l", [encoding.enc_str(verb), encoding.enc_int(cycle)], [])
+        return self._call("l", [encoding.enc_str(verb), encoding.enc_int(cycle)], ["str"])
 
     def emulate(self, verb: str, name: str) -> Result:
         r"""Emulate Tag.
@@ -661,6 +661,6 @@ While emulating, the DISPLAY answers busy to: the reader start (`r 1`), the badg
             name: name (string).
 
         Returns:
-            Result: Ok(None) or Err(message).
+            Result: Ok(result: str) or Err(message).
         """
-        return self._call("u", [encoding.enc_str(verb), encoding.enc_str(name)], [])
+        return self._call("u", [encoding.enc_str(verb), encoding.enc_str(name)], ["str"])

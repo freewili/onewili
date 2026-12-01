@@ -25,10 +25,12 @@ impl<'a> Ir<'a> {
     }
 
     /// IR Self Test. Transmits one frame per supported protocol and checks that the on-board receiver decodes each one back. Takes a few seconds and emits infrared.. Wire: `w\i\t`
-    pub fn ir_self_test(&mut self) -> Result<(), OwError> {
+    pub fn ir_self_test(&mut self) -> Result<String, OwError> {
         let cmd = String::from("w\\i\\t");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 
     /// List IR Dir. Lists the directories and .ir files on the SD card, directories first. Empty path lists \ir\.. Wire: `w\i\l`
@@ -65,10 +67,12 @@ impl<'a> Ir<'a> {
     }
 
     /// IR Status. Reports the IR engine's carrier, repeat count, capture overruns and whether the \ir\ tree exists on the card.. Wire: `w\i\i`
-    pub fn ir_status(&mut self) -> Result<(), OwError> {
+    pub fn ir_status(&mut self) -> Result<String, OwError> {
         let cmd = String::from("w\\i\\i");
-        self.t.call(&cmd)?;
-        Ok(())
+        let resp = self.t.call(&cmd)?;
+        let mut toks = resp.split_whitespace();
+        let report = encoding::rest_str(&mut toks);
+        Ok(report)
     }
 
     /// IR Carrier. Default transmit carrier frequency. Only these four are legal; a .ir raw entry with its own frequency line overrides this for that entry.. Wire: `w\i\f`
