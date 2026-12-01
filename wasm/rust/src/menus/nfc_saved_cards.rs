@@ -12,7 +12,7 @@ pub struct NfcSavedCards<'a> {
 }
 
 impl<'a> NfcSavedCards<'a> {
-    /// List Saved Cards. List all .nfc files in the saved cards directory. Wire: `w\n\s\l`
+    /// List Saved Cards. List the saved cards in /nfc/saved. Wire: `w\n\s\l`
     pub fn list_saved_cards(&mut self) -> Result<(), OwError> {
         let a = crate::transport::Args::new();
         let _r = crate::transport::call(411 /* CMD_WIRELESS_NFC_SAVED_CARDS_LIST_SAVED_CARDS */, &a)?;

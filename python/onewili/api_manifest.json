@@ -7131,7 +7131,7 @@
       "doc": "Saved Cards",
       "methods": [
         {
-          "doc": "List Saved Cards\n\nList all .nfc files in the saved cards directory",
+          "doc": "List Saved Cards\n\nList the saved cards in /nfc/saved\n\n## List Saved Cards\n\nLists the files in `/nfc/saved`, where Save Current Card writes.\n\n### Behavior\n- The reply is the status; the entries follow as `fdir` events, one per file, then a closing `end` event with the count. It is the same listing the file system menu gives for that folder.\n- An empty folder lists as a count of 0.",
           "is_setting": false,
           "name": "list_saved_cards",
           "params": [],
@@ -8771,14 +8771,14 @@
             },
             {
               "name": "password",
-              "type": "int"
+              "type": "str"
             }
           ],
           "required_zones": [
             13
           ],
           "returns": "Result",
-          "signature": "write_tag_blind(block: int, value: int, password: int) -> Result",
+          "signature": "write_tag_blind(block: int, value: int, password: str) -> Result",
           "wire": "w\\p\\x"
         },
         {
@@ -8792,14 +8792,14 @@
             },
             {
               "name": "password",
-              "type": "int"
+              "type": "str"
             }
           ],
           "required_zones": [
             13
           ],
           "returns": "Result",
-          "signature": "read_block(block: int, password: int) -> Result",
+          "signature": "read_block(block: int, password: str) -> Result",
           "wire": "w\\p\\b"
         },
         {
@@ -8834,14 +8834,14 @@
             },
             {
               "name": "password",
-              "type": "int"
+              "type": "str"
             }
           ],
           "required_zones": [
             13
           ],
           "returns": "Result",
-          "signature": "verify_block(block: int, expected: int, password: int) -> Result",
+          "signature": "verify_block(block: int, expected: int, password: str) -> Result",
           "wire": "w\\p\\v"
         },
         {

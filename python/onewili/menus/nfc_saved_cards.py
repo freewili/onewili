@@ -16,7 +16,15 @@ class NFCSavedCards(MenuBase):
 
         Wire: ``w\n\s\l``
 
-        List all .nfc files in the saved cards directory
+        List the saved cards in /nfc/saved
+
+        ## List Saved Cards
+
+Lists the files in `/nfc/saved`, where Save Current Card writes.
+
+### Behavior
+- The reply is the status; the entries follow as `fdir` events, one per file, then a closing `end` event with the count. It is the same listing the file system menu gives for that folder.
+- An empty folder lists as a count of 0.
 
         Returns:
             Result: Ok(None) or Err(message).

@@ -6097,12 +6097,12 @@ ow_status ow_hardware_settings_home_interface_settings_roku_gui_control(ow_devic
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, uint32_t password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts)
+ow_status ow_wireless_rfid_read_block(ow_device* dev, int32_t block, const char* password, int32_t* block_out, uint32_t* value, int32_t* rate, int32_t* line_code, int32_t* repeats, int32_t* cells, int32_t* attempts)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     ao = ow__pack_i32(args, ao, block);
-    ao = ow__pack_u32(args, ao, password);
+    ao = ow__pack_str(args, ao, password);
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_READ_BLOCK, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
@@ -7257,13 +7257,13 @@ ow_status ow_wireless_rfid_fsk_read(ow_device* dev, int32_t window_ms, int32_t* 
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, uint32_t password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats)
+ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t expected, const char* password, int32_t* block_out, uint32_t* value, bool* match, int32_t* rate, int32_t* repeats)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     ao = ow__pack_i32(args, ao, block);
     ao = ow__pack_u32(args, ao, expected);
-    ao = ow__pack_u32(args, ao, password);
+    ao = ow__pack_str(args, ao, password);
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_VERIFY_BLOCK, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
@@ -7276,13 +7276,13 @@ ow_status ow_wireless_rfid_verify_block(ow_device* dev, int32_t block, uint32_t 
     return OW_OK;
 }
 
-ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, uint32_t password)
+ow_status ow_wireless_rfid_write_tag_blind(ow_device* dev, int32_t block, uint32_t value, const char* password)
 {
     (void)dev;
     uint8_t args[512]; int ao = 0;
     ao = ow__pack_i32(args, ao, block);
     ao = ow__pack_u32(args, ao, value);
-    ao = ow__pack_u32(args, ao, password);
+    ao = ow__pack_str(args, ao, password);
     uint8_t ret[512]; int rc;
     rc = ow_call(CMD_WIRELESS_RFID_WRITE_TAG_BLIND, args, ao, ret, (int)sizeof ret);
     if (rc < 0) return OW_ERR_FAILED;
